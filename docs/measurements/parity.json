@@ -1,0 +1,47 @@
+{
+  "torch": "2.15.0+cpu",
+  "transformers": "5.27.0",
+  "device": "cpu",
+  "threads": 2,
+  "dtype": "torch.float32",
+  "greedy_chars": 8,
+  "settings": {
+    "pixel_weight": 0.5,
+    "max_candidates": 32
+  },
+  "bundle_sha256": {
+    "ngram.json.gz": "b04174705485c15741cee0cd141defdb92577584c7f5c95d53691bae49cedd35",
+    "pixel/config.json": "6d5d5f8da8db61d1b7db2ea7341f69336ba82c2f46c9cb5b6ba37b611c9c21ec",
+    "pixel/model.safetensors": "1b6aecfdd787f28656a2cc9fd9bb47e0cd265628df1fe22810e23ddfda33edd3"
+  },
+  "published_report_sha256": {
+    "literary": "06103bb3e4de05026b9009e3b27abe325f169ebacac0f9d909b2b8d926058ea2",
+    "web": "63cf4e5a81e3ae62ac01e5e7de06a5a9fed13871dbc79e144cd2dd7c0425c70f"
+  },
+  "ud_source_sha256": "980d24fb9b245880454c088938b8417c13066b169b4f9246a060e2ef8be0c2ac",
+  "digest_format": "SHA-256 of UTF-8 JSON lines [source ID, start, predicted suffix] in published order.",
+  "results": {
+    "literary": {
+      "cases": 192,
+      "identical_backend_outputs": 192,
+      "previous_matches": 192,
+      "previous_check": "full predicted suffix",
+      "output_sha256": {
+        "reference": "2b640b3c27e8eecf8ba86eaa29e07bdba78107683f74c9883a48376c46759365",
+        "optimized": "2b640b3c27e8eecf8ba86eaa29e07bdba78107683f74c9883a48376c46759365"
+      },
+      "differences": []
+    },
+    "web": {
+      "cases": 128,
+      "identical_backend_outputs": 128,
+      "previous_matches": 128,
+      "previous_check": "stored matching-prefix length",
+      "output_sha256": {
+        "reference": "b29f2acc7bacfcba8f6a7e7e48f48595d854c46fd54d9671b3cd6850c3c1dd61",
+        "optimized": "b29f2acc7bacfcba8f6a7e7e48f48595d854c46fd54d9671b3cd6850c3c1dd61"
+      },
+      "differences": []
+    }
+  }
+}
