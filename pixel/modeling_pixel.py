@@ -22,14 +22,23 @@ class PixelBlock(nn.Module):
 class PixelForCausalLM(PixelPreTrainedModel):
     def __init__(self,config):
         super().__init__(config); h=config.hidden_size
-        self.input_projection=nn.Linear(3,h); self.position=nn.Embedding(config.max_position_embeddings,h)
+        if config.input_encoding == "byte_embeddings":
+            self.byte_embeddings = nn.ModuleList(nn.Embedding(256, h) for _ in range(3))
+        else:
+            self.input_projection = nn.Linear(3, h)
+        self.position=nn.Embedding(config.max_position_embeddings,h)
         self.blocks=nn.ModuleList([PixelBlock(config) for _ in range(config.num_hidden_layers)]); self.norm=nn.LayerNorm(h,eps=config.layer_norm_eps)
         self.channel_heads=nn.ModuleList([nn.Linear(h,256) for _ in range(3)]); self.post_init()
     def forward(self,pixel_values=None,labels=None,**kwargs):
         if pixel_values is None or pixel_values.ndim!=3 or pixel_values.shape[-1]!=3: raise ValueError("pixel_values must be [B,T,3]")
         b,t,_=pixel_values.shape
         if t>self.config.max_position_embeddings: raise ValueError("Sequence exceeds context length")
-        x=self.input_projection(pixel_values.float()/127.5-1)+self.position(torch.arange(t,device=pixel_values.device))[None]
+        if self.config.input_encoding == "byte_embeddings":
+            channels = pixel_values.long().unbind(dim=-1)
+            encoded = sum(table(channel) for table, channel in zip(self.byte_embeddings, channels))
+        else:
+            encoded = self.input_projection(pixel_values.float()/127.5-1)
+        x = encoded + self.position(torch.arange(t, device=pixel_values.device))[None]
         mask=torch.triu(torch.ones(t,t,device=x.device,dtype=torch.bool),diagonal=1)
         for block in self.blocks: x=block(x,mask)
         x=self.norm(x); logits=torch.stack([head(x) for head in self.channel_heads],dim=2); loss=None

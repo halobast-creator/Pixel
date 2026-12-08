@@ -1,0 +1,1398 @@
+{
+  "split": "external_test",
+  "source": {
+    "dataset": "UD Japanese GSD",
+    "release": "r2.15",
+    "revision": "8e5794fae6d25796437a64a08c497a5c870b7b09",
+    "url": "https://raw.githubusercontent.com/UniversalDependencies/UD_Japanese-GSD/8e5794fae6d25796437a64a08c497a5c870b7b09/ja_gsd-ud-test.conllu",
+    "sha256": "980d24fb9b245880454c088938b8417c13066b169b4f9246a060e2ef8be0c2ac",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://github.com/UniversalDependencies/UD_Japanese-GSD/blob/8e5794fae6d25796437a64a08c497a5c870b7b09/LICENSE.txt",
+    "attribution": "UD Japanese GSD contributors; original sentences from Google UDT 2.0",
+    "credits_url": "https://github.com/UniversalDependencies/UD_Japanese-GSD/blob/8e5794fae6d25796437a64a08c497a5c870b7b09/README.md#acknowledgments",
+    "genre": "news, blog",
+    "documentation": "https://universaldependencies.org/treebanks/ja_gsd/"
+  },
+  "extraction": "Use # text, one randomly positioned 32+8 window per sentence; reject duplicate sentences/prompts and prompts found in Aozora train/dev/test after NFKC and whitespace removal. Offsets and prefix lengths count Unicode code points.",
+  "source_sentences": 543,
+  "eligible_windows": 225,
+  "rejected": {
+    "too_short": 318
+  },
+  "case_limit": 128,
+  "seed": 1729,
+  "context_chars": 32,
+  "target_chars": 8,
+  "selected_weight": 0.5,
+  "max_candidates": 32,
+  "dev_report_sha256": "6fb49908435903c5bf660f39802adaafeae506d841c213f8b1e8a5f2bfbff386",
+  "bundle_sha256": {
+    "ngram.json.gz": "b04174705485c15741cee0cd141defdb92577584c7f5c95d53691bae49cedd35",
+    "pixel/config.json": "6d5d5f8da8db61d1b7db2ea7341f69336ba82c2f46c9cb5b6ba37b611c9c21ec",
+    "pixel/model.safetensors": "1b6aecfdd787f28656a2cc9fd9bb47e0cd265628df1fe22810e23ddfda33edd3"
+  },
+  "reference_work_sha256": {
+    "train": {
+      "000042": "0c14d1cc808528c1bdc1708e333a11db478098525c1a9899e926bff5b0a61905",
+      "000127": "56be4c441fccc7158b25668199fd024bb3834cfabed98e0f40e38345d8c5ea54",
+      "000329": "03021834ea6a666c487b1186308b196cb110bf40db3c28c057459dd06b1bfddf",
+      "000673": "6d4fa85797b474f1af00b0753cd96c54ff7e5488a12f3ee2e05ca769080edba0",
+      "000689": "ffcbb66c38fd9076c9d198c07132125869fdd45b5cdc44c64e047ea64cea436b",
+      "000752": "bf8fcebf3d66fe343dcc3d2312f68b24c99d96d222e697433fafa7692eb995db",
+      "000776": "5bf94f64a603de50e1e77803c1821c02ee0354f54186996867e9da1b64183ee9",
+      "001669": "506465c7edf82cfc9e2fa3eb71ab0479229c879dd2e2c9b6a7dd8ebe25407a62",
+      "042377": "523f1d6185f5f05794c1db984e077021d2e5e91d4e61a688f6f22cc44133266e",
+      "045245": "0c79b823111244e297fa4ba02f901f7dc57761d255e372979642de14bbc1cfdb"
+    },
+    "dev": {
+      "000211": "e31406553f8be56d8a9ea7364e6056bb55d0d360487dbe3cbe4e8cf9ab490651",
+      "000424": "69df3da43c24964d52fa4d761d1d2534da37196ae7d6339008db49612dac7815",
+      "000521": "df43e3187b5c7c63b38cb3dbf0e79e3375778560f644af9ad8b6cdf71fa930a3"
+    },
+    "test": {
+      "000456": "39e3e6376839c54ddaa57e23052964ef95c9b6e4a583b1fbaea48851bb772765",
+      "000624": "50b0cca2e7c9eece81c4c6c7c00d3b7d3f8c1192b0256e59c0261f45d1478363",
+      "001567": "23bf9ec28067649dcc5692014d1ca34c2549ba3d0868d785ca53c056c32751ab"
+    }
+  },
+  "overall": {
+    "modal": {
+      "n": 128,
+      "correct": {
+        "1": 4,
+        "3": 0,
+        "8": 0
+      },
+      "accuracy": {
+        "1": 0.03125,
+        "3": 0.0,
+        "8": 0.0
+      },
+      "mean_prefix_chars": 0.03125
+    },
+    "ngram": {
+      "n": 128,
+      "correct": {
+        "1": 25,
+        "3": 3,
+        "8": 0
+      },
+      "accuracy": {
+        "1": 0.1953125,
+        "3": 0.0234375,
+        "8": 0.0
+      },
+      "mean_prefix_chars": 0.28125
+    },
+    "pixel": {
+      "n": 128,
+      "correct": {
+        "1": 12,
+        "3": 1,
+        "8": 0
+      },
+      "accuracy": {
+        "1": 0.09375,
+        "3": 0.0078125,
+        "8": 0.0
+      },
+      "mean_prefix_chars": 0.1171875
+    },
+    "hybrid": {
+      "n": 128,
+      "correct": {
+        "1": 27,
+        "3": 0,
+        "8": 0
+      },
+      "accuracy": {
+        "1": 0.2109375,
+        "3": 0.0,
+        "8": 0.0
+      },
+      "mean_prefix_chars": 0.25
+    }
+  },
+  "cases": [
+    {
+      "sent_id": "test-s393",
+      "start": 22,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 1
+      }
+    },
+    {
+      "sent_id": "test-s34",
+      "start": 21,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s550",
+      "start": 1,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s508",
+      "start": 26,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s507",
+      "start": 7,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s437",
+      "start": 4,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s156",
+      "start": 9,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s345",
+      "start": 3,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s509",
+      "start": 31,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s173",
+      "start": 3,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s513",
+      "start": 17,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s466",
+      "start": 11,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 2,
+        "pixel": 0,
+        "hybrid": 1
+      }
+    },
+    {
+      "sent_id": "test-s183",
+      "start": 34,
+      "matched_prefix_chars": {
+        "modal": 1,
+        "ngram": 1,
+        "pixel": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "sent_id": "test-s363",
+      "start": 4,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 2
+      }
+    },
+    {
+      "sent_id": "test-s126",
+      "start": 5,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s518",
+      "start": 0,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 2,
+        "pixel": 0,
+        "hybrid": 2
+      }
+    },
+    {
+      "sent_id": "test-s377",
+      "start": 4,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s426",
+      "start": 2,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s341",
+      "start": 0,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s43",
+      "start": 3,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 1,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s213",
+      "start": 4,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s130",
+      "start": 1,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s74",
+      "start": 13,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s348",
+      "start": 0,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s520",
+      "start": 0,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 2,
+        "hybrid": 2
+      }
+    },
+    {
+      "sent_id": "test-s460",
+      "start": 18,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 3,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s149",
+      "start": 19,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s200",
+      "start": 5,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s253",
+      "start": 25,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 1,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s486",
+      "start": 1,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 1,
+        "pixel": 0,
+        "hybrid": 1
+      }
+    },
+    {
+      "sent_id": "test-s485",
+      "start": 15,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s232",
+      "start": 3,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "sent_id": "test-s487",
+      "start": 10,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s366",
+      "start": 1,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s440",
+      "start": 12,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 1,
+        "pixel": 0,
+        "hybrid": 1
+      }
+    },
+    {
+      "sent_id": "test-s488",
+      "start": 0,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s464",
+      "start": 0,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s251",
+      "start": 23,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 3,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s493",
+      "start": 3,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s180",
+      "start": 1,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s236",
+      "start": 0,
+      "matched_prefix_chars": {
+        "modal": 1,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s479",
+      "start": 76,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s462",
+      "start": 100,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 1,
+        "pixel": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "sent_id": "test-s338",
+      "start": 5,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s444",
+      "start": 15,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 1
+      }
+    },
+    {
+      "sent_id": "test-s313",
+      "start": 7,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 1,
+        "pixel": 0,
+        "hybrid": 1
+      }
+    },
+    {
+      "sent_id": "test-s399",
+      "start": 7,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 2,
+        "pixel": 1,
+        "hybrid": 2
+      }
+    },
+    {
+      "sent_id": "test-s545",
+      "start": 10,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s352",
+      "start": 0,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s163",
+      "start": 9,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 2,
+        "pixel": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "sent_id": "test-s474",
+      "start": 8,
+      "matched_prefix_chars": {
+        "modal": 1,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s398",
+      "start": 3,
+      "matched_prefix_chars": {
+        "modal": 1,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s212",
+      "start": 0,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s40",
+      "start": 15,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 3,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s226",
+      "start": 8,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s48",
+      "start": 0,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s189",
+      "start": 20,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s134",
+      "start": 1,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s412",
+      "start": 30,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 1,
+        "pixel": 0,
+        "hybrid": 1
+      }
+    },
+    {
+      "sent_id": "test-s94",
+      "start": 21,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s538",
+      "start": 6,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s247",
+      "start": 0,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s228",
+      "start": 0,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s425",
+      "start": 7,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s494",
+      "start": 2,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 1,
+        "pixel": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "sent_id": "test-s21",
+      "start": 6,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s89",
+      "start": 27,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s475",
+      "start": 3,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s431",
+      "start": 10,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s383",
+      "start": 1,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 1,
+        "pixel": 0,
+        "hybrid": 1
+      }
+    },
+    {
+      "sent_id": "test-s526",
+      "start": 18,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s140",
+      "start": 2,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s532",
+      "start": 18,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s124",
+      "start": 19,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s172",
+      "start": 4,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 1,
+        "pixel": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "sent_id": "test-s142",
+      "start": 7,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s329",
+      "start": 0,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s105",
+      "start": 8,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 1,
+        "pixel": 0,
+        "hybrid": 1
+      }
+    },
+    {
+      "sent_id": "test-s358",
+      "start": 18,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s541",
+      "start": 19,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s185",
+      "start": 0,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s85",
+      "start": 4,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 1,
+        "pixel": 0,
+        "hybrid": 1
+      }
+    },
+    {
+      "sent_id": "test-s47",
+      "start": 1,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s459",
+      "start": 0,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s371",
+      "start": 46,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 1,
+        "pixel": 0,
+        "hybrid": 1
+      }
+    },
+    {
+      "sent_id": "test-s390",
+      "start": 1,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s108",
+      "start": 15,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 2,
+        "pixel": 0,
+        "hybrid": 2
+      }
+    },
+    {
+      "sent_id": "test-s184",
+      "start": 2,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s159",
+      "start": 0,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 1,
+        "pixel": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "sent_id": "test-s229",
+      "start": 6,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s536",
+      "start": 14,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s298",
+      "start": 27,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s453",
+      "start": 0,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s263",
+      "start": 6,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s131",
+      "start": 2,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s482",
+      "start": 0,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s497",
+      "start": 4,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s1",
+      "start": 4,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s555",
+      "start": 3,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s197",
+      "start": 12,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s193",
+      "start": 8,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s344",
+      "start": 9,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s457",
+      "start": 13,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s68",
+      "start": 1,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s422",
+      "start": 11,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 3,
+        "pixel": 0,
+        "hybrid": 1
+      }
+    },
+    {
+      "sent_id": "test-s112",
+      "start": 11,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s311",
+      "start": 45,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s166",
+      "start": 42,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 1,
+        "pixel": 0,
+        "hybrid": 1
+      }
+    },
+    {
+      "sent_id": "test-s261",
+      "start": 13,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 1,
+        "pixel": 0,
+        "hybrid": 1
+      }
+    },
+    {
+      "sent_id": "test-s442",
+      "start": 1,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s510",
+      "start": 75,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s78",
+      "start": 5,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s411",
+      "start": 13,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s441",
+      "start": 9,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s125",
+      "start": 6,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s388",
+      "start": 16,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s489",
+      "start": 0,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s155",
+      "start": 0,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s357",
+      "start": 2,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s118",
+      "start": 15,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s32",
+      "start": 2,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 1,
+        "pixel": 0,
+        "hybrid": 1
+      }
+    },
+    {
+      "sent_id": "test-s323",
+      "start": 0,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s114",
+      "start": 48,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s468",
+      "start": 1,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s386",
+      "start": 14,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s132",
+      "start": 6,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 1,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s406",
+      "start": 51,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "sent_id": "test-s546",
+      "start": 13,
+      "matched_prefix_chars": {
+        "modal": 0,
+        "ngram": 0,
+        "pixel": 0,
+        "hybrid": 0
+      }
+    }
+  ]
+}
