@@ -3,7 +3,7 @@ requires=["setuptools>=77.0.3","wheel"]
 build-backend="setuptools.build_meta"
 [project]
 name="pixel-tf"
-version="0.2.0+prose.1"
+version="0.3.0+draft.1"
 description="Tokenizer-free RGB pixel language modeling"
 readme="README.md"
 license="MIT"
@@ -13,8 +13,20 @@ dependencies=["torch>=2.1","transformers>=4.40","safetensors>=0.4"]
 [project.scripts]
 pixel-suggest = "pixel.suggest:main"
 pixel-complete = "pixel.complete:main"
+pixel-editor = "pixel.editor:main"
 [project.optional-dependencies]
 train=["accelerate>=0.29"]
 dev=["pytest>=8"]
 [tool.setuptools.packages.find]
 include=["pixel*"]
+[tool.setuptools.data-files]
+"share/pixel-tf/japanese_prose" = [
+    "examples/japanese_prose/model/ngram.json.gz",
+    "examples/japanese_prose/model/settings.json",
+    "examples/japanese_prose/model/training.json",
+    "examples/japanese_prose/evaluation/corpus.json",
+]
+"share/pixel-tf/japanese_prose/pixel" = [
+    "examples/japanese_prose/model/pixel/config.json",
+    "examples/japanese_prose/model/pixel/model.safetensors",
+]
