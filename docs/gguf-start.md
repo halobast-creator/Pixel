@@ -33,6 +33,7 @@ $root = Read-Host 'ランタイムとmodelsフォルダーの共通の親フォ�
 | モード | スロット数 | 合計コンテキスト | 生成設定 |
 | --- | ---: | ---: | --- |
 | Chat | 1 | 4096 | ngram-modとQAT MTPの併用、MTP最大3、バッチ256・マイクロバッチ64、Flash Attentionオフ |
+| FastChat | 1 | 4096 | llmash build 789、ngram-modとクラスタ付きQAT MTPの併用、MTP最大2、Flash Attentionオン |
 | Parallel | 4・8・16（既定8） | 4096・8192・16384 | 各スロット1024トークン、Flash Attentionオン |
 | Edit | 1 | 4096 | ngram-modで一致長8・候補長4〜48、Flash Attentionオン |
 | Baseline | 1 | 4096 | 通常生成、Flash Attentionオン |
@@ -43,7 +44,15 @@ $root = Read-Host 'ランタイムとmodelsフォルダーの共通の親フォ�
 .\examples\gguf\Start-Huihui.ps1 Parallel -ModelRoot $root -ParallelSlots 16 -Port 8081
 ```
 
-Chat以外を使うときはコマンドの `Chat` を表のモード名に変えます。モデルの読み込み後、既定ポートでは [Web UI](http://127.0.0.1:8080/) を開けます。OpenAI互換APIのベースURLは `http://127.0.0.1:8080/v1`、モデルIDは `huihui-gemma-4-e4b` です。サーバーの既定値は温度0、推論予算0です。終了は起動したPowerShellで **Ctrl+C** を押してください。
+Chat以外を使うときはコマンドの `Chat` を表のモード名に変えます。モデルの読み込み後、既定ポートでは [Web UI](http://127.0.0.1:8080/) を開けます。OpenAI互換APIのベースURLは `http://127.0.0.1:8080/v1`、モデルIDは `huihui-gemma-4-e4b` です。全モードとも温度の既定値は0です。終了は起動したPowerShellで **Ctrl+C** を押してください。
+
+## FastChatを追加する
+
+1. Windows CUDA 13用の `llmash-runtime-win-cuda-13-x64.zip` を取得します。SHA-256は `dc1e24fc43bca37c8db449f8cc9bf089584a20792204458102f1685b218331e3` です。配置先の直下に `llmash-v0.6.2a-cu13` を作り、その中に `llama-server.exe` と付属DLLをまとめて展開します。[v.0.6.2-alpha 固定ZIP](https://github.com/omgitsbase/llmash/releases/download/v.0.6.2-alpha/llmash-runtime-win-cuda-13-x64.zip)
+2. 配置先の直下に `centroid-assistant` を作ります。復元手順のスクリプトで、`--output` にその中の `qat-mtp-gemma-4-E4B-it-Q4_0-centroids.gguf` を指定してください。Q4_K本体は既存の `models` から読み込みます。[必要な入力と生成手順](qat-centroids.md)・[生成スクリプト](../experiments/restore_qat_centroids.py)
+3. `.\examples\gguf\Start-Huihui.ps1 FastChat -ModelRoot $root -DryRun` で `missing_files` が空であることを確認し、`-DryRun` を外して起動します。
+
+FastChatは `--reasoning off --reasoning-budget -1` で起動します。このビルドでは前者が会話テンプレートの既定値を `enable_thinking=false` に設定します。Web UIのThinking設定を明示すると、リクエスト側の選択が優先されます。[ランタイムの引数処理](https://github.com/omgitsbase/llama.cpp/blob/e70817ac1a59a649f0cb2f0239708832da4aac9c/common/arg.cpp#L3683-L3694)・[Web UIの設定処理](https://github.com/omgitsbase/llama.cpp/blob/e70817ac1a59a649f0cb2f0239708832da4aac9c/tools/ui/src/lib/services/chat.service.ts#L1136-L1149)
 
 ## 同じ資料に続けて質問する
 
