@@ -1365,5 +1365,243 @@
     "median_ms_per_call_with_argmax": 10.493,
     "verification_positions_per_second": 381.2,
     "protocol": "Target only; forced, prerecorded target tokens; measures synchronized decode with argmax at all four positions. Median of ten per-trace means. Excludes prompt fill, draft generation, rejections and HTTP."
+  },
+  "followup_trials": {
+    "chat_output_tokens": "Every non-edit follow-up request produced 256 tokens. The held-out edits ended at their individual stop conditions.",
+    "phrase_cache": {
+      "profile": "fast",
+      "input": "Five new Japanese free-response prompts disjoint from the cache corpus.",
+      "corpus": {
+        "target_generated_responses": 32,
+        "retokenized_tokens": 13502,
+        "cache": "Static next-token counts conditioned on two previous tokens."
+      },
+      "variants": {
+        "phrase-default": "FastChat",
+        "phrase-cached": "FastChat with ngram-cache between ngram-mod and draft-mtp."
+      },
+      "exact_outputs_between_variants": 1,
+      "runs": {
+        "phrase-default": {
+          "n": 5,
+          "median_decode_tok_s": 174.476,
+          "median_wall_ms": 1507.6,
+          "draft_n": 1674,
+          "draft_n_accepted": 555
+        },
+        "phrase-cached": {
+          "n": 5,
+          "median_decode_tok_s": 169.356,
+          "median_wall_ms": 1549.785,
+          "draft_n": 1633,
+          "draft_n_accepted": 546
+        }
+      }
+    },
+    "bolt_dflash": {
+      "runtime": "b13077",
+      "draft_gguf": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB-DFlash/resolve/0949a2eb7152ec6fda1a91ff9302aecbcd464fbf/Nemotron-3.5-Bolt-E4B-DFlash-BF16.gguf",
+      "sha256": "8103aa42fd31fb661c3fbe8701d04d698ea2c5d09351dc3e8c9da639958de989",
+      "bytes": 736812096,
+      "spec_type": "draft-dflash",
+      "flash_attention": true,
+      "backend_sampling": true,
+      "reasoning": "off",
+      "reasoning_budget": -1,
+      "draft_gpu_layers": 999,
+      "prompt_ids": [
+        "free-1",
+        "free-2",
+        "free-3",
+        "free-4",
+        "free-5"
+      ],
+      "runs": {
+        "bolt3": {
+          "max_draft_tokens": 3,
+          "n": 5,
+          "median_decode_tok_s": 112.515,
+          "median_wall_ms": 2341.321,
+          "draft_n": 2276,
+          "draft_n_accepted": 512
+        },
+        "bolt7": {
+          "max_draft_tokens": 7,
+          "n": 5,
+          "median_decode_tok_s": 120.304,
+          "median_wall_ms": 2175.347,
+          "draft_n": 4878,
+          "draft_n_accepted": 569
+        }
+      }
+    },
+    "cuda_mmvq": {
+      "profiles": {
+        "depth_2": "center_d2",
+        "depth_3": "center_d3"
+      },
+      "prompt_group": "free",
+      "environment_variable": "GGML_CUDA_MMVQ_MAX",
+      "runs": {
+        "mmvq1d2": {
+          "mmvq_max": 1,
+          "max_draft_tokens": 2,
+          "n": 5,
+          "median_decode_tok_s": 162.242,
+          "median_wall_ms": 1609.0,
+          "draft_n": 1376,
+          "draft_n_accepted": 592
+        },
+        "mmvq1d3": {
+          "mmvq_max": 1,
+          "max_draft_tokens": 3,
+          "n": 5,
+          "median_decode_tok_s": 163.094,
+          "median_wall_ms": 1625.0,
+          "draft_n": 1914,
+          "draft_n_accepted": 643
+        },
+        "mmvq2d2": {
+          "mmvq_max": 2,
+          "max_draft_tokens": 2,
+          "n": 5,
+          "median_decode_tok_s": 161.84,
+          "median_wall_ms": 1609.0,
+          "draft_n": 1376,
+          "draft_n_accepted": 592
+        },
+        "mmvq2d3": {
+          "mmvq_max": 2,
+          "max_draft_tokens": 3,
+          "n": 5,
+          "median_decode_tok_s": 162.577,
+          "median_wall_ms": 1625.0,
+          "draft_n": 1914,
+          "draft_n_accepted": 643
+        },
+        "mmvq3d2": {
+          "mmvq_max": 3,
+          "max_draft_tokens": 2,
+          "n": 5,
+          "median_decode_tok_s": 179.89,
+          "median_wall_ms": 1484.0,
+          "draft_n": 1402,
+          "draft_n_accepted": 575
+        },
+        "mmvq3d3": {
+          "mmvq_max": 3,
+          "max_draft_tokens": 3,
+          "n": 5,
+          "median_decode_tok_s": 163.05,
+          "median_wall_ms": 1610.0,
+          "draft_n": 1914,
+          "draft_n_accepted": 643
+        }
+      }
+    },
+    "fastchat_workloads": {
+      "profile": "fast",
+      "runs": {
+        "fast-en": {
+          "workload": "English free response",
+          "n": 5,
+          "median_decode_tok_s": 191.813,
+          "median_wall_ms": 1375.0,
+          "draft_n": 1480,
+          "draft_n_accepted": 639
+        },
+        "fast-th": {
+          "workload": "Thai free response",
+          "n": 5,
+          "median_decode_tok_s": 186.677,
+          "median_wall_ms": 1453.0,
+          "draft_n": 1427,
+          "draft_n_accepted": 584
+        },
+        "fast-code": {
+          "workload": "Python coding in English",
+          "n": 5,
+          "median_decode_tok_s": 210.349,
+          "median_wall_ms": 1250.0,
+          "draft_n": 1375,
+          "draft_n_accepted": 729
+        },
+        "fastedit-held": {
+          "workload": "Japanese single-replacement edits",
+          "n": 4,
+          "median_decode_tok_s": 855.557,
+          "median_wall_ms": 235.0,
+          "draft_n": 524,
+          "draft_n_accepted": 398,
+          "exact_expected_edits": 4
+        }
+      }
+    },
+    "output_projection_probe": {
+      "runtime": "llmash",
+      "scope": "Isolated Q6_K token_embd.weight matrix multiply (2560 to 262144). No generated tokens; timing excludes input and output copies and host argmax.",
+      "protocol": "12 sets of synthetic hidden vectors (seed 42). The fourth column repeats the third. For each width, four warm-ups then 24 graph calls timed to final device synchronization; first width alternates. Medians are across input sets.",
+      "median_ms_per_call": {
+        "width_3": 1.34878,
+        "width_4": 1.45529
+      },
+      "matched_raw_argmax": 36,
+      "matched_softcapped_argmax": 36,
+      "compared_columns": 36,
+      "max_abs_raw_logit_diff": 0.0
+    },
+    "matched_bolt_fastchat": {
+      "prompt_group": "free",
+      "runs": {
+        "bolt7-matched": {
+          "same_settings_as": "bolt7",
+          "n": 5,
+          "median_decode_tok_s": 124.077,
+          "median_wall_ms": 2173.78,
+          "draft_n": 4478,
+          "draft_n_accepted": 627
+        },
+        "fastchat-public-repeat": {
+          "profile": "fast",
+          "driver": "experiments/bench_gguf.py",
+          "warmup_n_predict": 8,
+          "n": 5,
+          "median_decode_tok_s": 174.923,
+          "median_wall_ms": 1502.821,
+          "draft_n": 1605,
+          "draft_n_accepted": 578
+        }
+      },
+      "exact_outputs_between_runs": 0,
+      "public_repeat_exact_outputs_vs_fastmix2": 5
+    },
+    "other_draft_comparisons": {
+      "prompt_group": "free",
+      "requests_per_run": 5,
+      "bolt_q4_0": {
+        "runtime": "b13077",
+        "source_and_options": "Same inputs and settings as bolt7-matched. Quantized the BF16 draft with llama-quantize b13077 Q4_0.",
+        "draft_bytes": 218668096,
+        "draft_sha256": "5374175df084164f1dd82e655aa1b2a68352a4a334ab2985bc1e8984974b4a83",
+        "median_decode_tok_s": 135.88
+      },
+      "gemma_3_270m_it": {
+        "runtime": "ik",
+        "draft_gguf": "https://huggingface.co/ggml-org/gemma-3-270m-it-GGUF/resolve/e7647be17ae1108f2f605ed061ca0608b171afff/gemma-3-270m-it-Q8_0.gguf",
+        "draft_sha256": "0ef57d2c838458a1952664260dcba38e5bdda37494f3af732f06e4add24068e3",
+        "method": "Separate autoregressive draft with retokenization in both directions, translating <|turn> and <turn|> to the draft's turn markers, p_min=0.",
+        "median_decode_tok_s_by_max_draft_tokens": {"3": 64.63, "7": 45.99}
+      }
+    }
+  },
+  "jacobi_cli": {
+    "runtime": "ik",
+    "workload": "Three other Japanese prompts, 192 generated tokens each, fresh process per case. Identical input token IDs for both CLIs.",
+    "metric": "573 tokens after the first generated token of each case, divided by the sum of first-to-last stdout intervals. Excludes model startup.",
+    "control": "llama-cli, greedy",
+    "lookahead": "llama-lookahead, W=15, N=5, G=15",
+    "control_tok_s": 98.34,
+    "lookahead_tok_s": 44.19,
+    "exact_outputs": 0
   }
 }
