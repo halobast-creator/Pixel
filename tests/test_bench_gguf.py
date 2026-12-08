@@ -1,0 +1,150 @@
+import json
+from pathlib import Path
+import sys
+from types import SimpleNamespace
+
+import pytest
+
+
+# Launched as an actual child process; accepts only the loopback native API used in this benchmark.
+MOCK = """
+import argparse, json, threading, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--port", type=int)
+parser.add_argument("--host")
+parser.add_argument("--alias")
+args, _ = parser.parse_known_args()
+assert args.host == "127.0.0.1"
+lock = threading.Lock()
+active = 0
+class Handler(BaseHTTPRequestHandler):
+    def reply(self, obj, status=200):
+        raw = json.dumps(obj).encode()
+        self.send_response(status)
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+    def do_GET(self):
+        if self.path == "/health":
+            self.reply({"status": "ok"})
+        elif self.path == "/v1/models":
+            self.reply({"data": [{"id": args.alias}]})
+        else:
+            self.reply({}, 404)
+    def do_POST(self):
+        global active
+        d = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if self.path == "/v1/chat/completions":
+            expected = {"messages": d.get("messages"), "temperature": 0, "seed": 42,
+                        "max_tokens": d.get("max_tokens"), "stream": False, "cache_prompt": False,
+                        "chat_template_kwargs": {"enable_thinking": False}, "timings_per_token": True}
+            if d != expected or not isinstance(d["max_tokens"], int) or not isinstance(d["messages"], list):
+                self.reply({}, 400)
+                return
+            self.reply({"choices": [{"message": {"role": "assistant", "content": d["messages"][-1]["content"]},
+                                     "finish_reason": "stop"}],
+                        "usage": {"completion_tokens": 2, "prompt_tokens": 7, "total_tokens": 9},
+                        "timings": {"predicted_n": 1, "predicted_ms": 15.0, "draft_n": 3, "draft_n_accepted": 1}})
+            return
+        if (self.path != "/completion" or d["cache_prompt"] or d["temperature"] != 0 or d["seed"] != 7 or
+                d["stream"] or not d["return_tokens"]):
+            self.reply({}, 400)
+            return
+        with lock:
+            active += 1
+            current = active
+        time.sleep(0.04)
+        with lock:
+            active -= 1
+        n = d["n_predict"]
+        self.reply({"content": "mock", "tokens": [42]*n, "tokens_predicted": n, "id_slot": current-1,
+                    "timings": {"predicted_n": n, "predicted_ms": 30.0, "draft_n": 3,
+                                "draft_n_accepted": 1, "test_active": current},
+                    "generation_settings": {"draft_n": 1234}})
+ThreadingHTTPServer((args.host, args.port), Handler).serve_forever()
+"""
+
+
+@pytest.fixture
+def bench_gguf(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]))
+    from experiments import bench_gguf
+    return bench_gguf
+
+
+@pytest.fixture
+def child_and_args(tmp_path, monkeypatch, bench_gguf):
+    children = []
+    original = bench_gguf.subprocess.Popen
+    def mock_server(command, **kwargs):
+        proc = original([sys.executable, "-c", MOCK, *command[1:]], **kwargs)
+        children.append(proc)
+        return proc
+    monkeypatch.setattr(bench_gguf.subprocess, "Popen", mock_server)
+    model = tmp_path / "fake.gguf"
+    model.write_bytes(b"mock")
+    args = SimpleNamespace(server=bench_gguf.Path(sys.executable), model=model, draft_model=None, parallel=[1, 2],
+                           requests=2, repeats=2, n_predict=4, ctx_size=1024, gpu_layers=0,
+                           startup_timeout=10, timeout=5, dll_dir=None, server_args=[])
+    return children, args
+
+
+def test_real_child_control_concurrency_and_metrics(child_and_args, tmp_path, monkeypatch, bench_gguf):
+    children, args = child_and_args
+    output = tmp_path / "result.json"
+    monkeypatch.setattr(sys, "argv", ["bench", "--server", str(args.server), "--model", str(args.model),
+                                     "--output", str(output), "--parallel", "1", "2", "--requests", "2",
+                                     "--n-predict", "4", "--repeats", "2", "--gpu-layers", "0"])
+    bench_gguf.main()
+    assert len(children) == 1 and children[0].poll() is not None
+    report = json.loads(output.read_text(encoding="utf-8"))
+    assert report["warmup_requests"] == 2
+    assert (report["endpoint"], report["seed"]) == ("/completion", 7)
+    assert [run["parallel"] for run in report["runs"]] == [1, 2, 2, 1]
+    for run in report["runs"]:
+        width = run["parallel"]
+        assert run["generated_tokens"] == 8 and run["tokens_per_wall_second"] == 8 / run["wall_s"]
+        rows = [r for group in run["waves"] for r in group["requests"]]
+        assert max(r["timings"]["test_active"] for r in rows) == width
+        assert [r["prompt"] for r in rows] == list(bench_gguf.PROMPTS[:2])
+        assert all(r["output"] == "mock" and r["token_ids"] == [42] * 4 for r in rows)
+        assert all(r["speculation_counters"] == {"timings.draft_n": 3, "timings.draft_n_accepted": 1} for r in rows)
+
+
+def test_error_inside_server_context_terminates_only_spawned_child(child_and_args, bench_gguf):
+    children, args = child_and_args
+    with pytest.raises(RuntimeError, match="mock benchmark failure"):
+        with bench_gguf.local_server(args):
+            assert children[0].poll() is None
+            raise RuntimeError("mock benchmark failure")
+    assert len(children) == 1 and children[0].poll() is not None
+
+
+def test_native_chat_and_local_draft_model(child_and_args, tmp_path, monkeypatch, bench_gguf):
+    children, args = child_and_args
+    output = tmp_path / "chat.json"
+    prompts = tmp_path / "prompts.json"
+    prompts.write_text('["こんにちは"]', encoding="utf-8")
+    flags = ["--spec-type", "ngram-mod", "--spec-ngram-mod-n-match", "8", "--spec-ngram-mod-n-min", "4",
+             "--spec-ngram-mod-n-max", "48", "--no-ui", "--cache-ram", "0", "--reasoning-budget", "0"]
+    monkeypatch.setattr(sys, "argv", ["bench", "--server", str(args.server), "--model", str(args.model),
+                                     "--output", str(output), "--prompts-file", str(prompts), "--chat",
+                                     "--system", "簡潔に。", "--draft-model", str(args.model),
+                                     "--server-args", *flags])
+    bench_gguf.main()
+    report = json.loads(output.read_text(encoding="utf-8"))
+    row, = report["runs"][0]["waves"][0]["requests"]
+    assert row["prompt"] == "こんにちは"
+    assert (report["endpoint"], report["seed"]) == ("/v1/chat/completions", 42)
+    assert row["messages"] == [{"role": "system", "content": "簡潔に。"}, {"role": "user", "content": "こんにちは"}]
+    assert row["rendered_prompt"] is None and row["token_ids"] is None
+    assert row["output"] == row["message"]["content"] == "こんにちは"
+    assert row["finish_reason"] == "stop"
+    assert row["generated_tokens"] == row["usage"]["completion_tokens"] == report["runs"][0]["generated_tokens"] == 2
+    assert row["timings"]["predicted_n"] == 1
+    assert row["speculation_counters"] == {"timings.draft_n": 3, "timings.draft_n_accepted": 1}
+    assert report["draft_model"] == str(args.model.resolve())
+    assert "-md" in children[0].args
+    assert children[0].args[-len(flags):] == flags

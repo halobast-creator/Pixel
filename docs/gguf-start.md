@@ -1,0 +1,46 @@
+# WindowsでHuihuiのローカルチャットを起動する
+
+Windows x64とNVIDIA GPU向けの手順です。llama.cpp b13077のCUDA 13.5版で、Huihui Gemma 4 E4B Q4_Kを実行します。単独チャットでは入力中の反復とQAT Q4_0ドラフトが候補を出し、本体モデルが採否を決めます。[起動スクリプト](../examples/gguf/Start-Huihui.ps1)
+
+## ランタイムとモデルを配置する
+
+任意の配置先を1つ決め、その下に `llama-b13077-cu135` と `models` の2フォルダーを作ります。表のZIPを両方とも**同じ** `llama-b13077-cu135` に展開し、`llama-server.exe` と `cudart64_13.dll` が並ぶことを確認してください。[b13077 リリース](https://github.com/ggml-org/llama.cpp/releases/tag/b13077)
+
+| Windows用ZIP | SHA-256 |
+| --- | --- |
+| [llama-b13077-bin-win-cuda-13.5-x64.zip](https://github.com/ggml-org/llama.cpp/releases/download/b13077/llama-b13077-bin-win-cuda-13.5-x64.zip) | `553194b3c8a9206aa686b2afe26b7f1ee8fe77194cd5ab6fb71888bcd37c4e09` |
+| [cudart-llama-bin-win-cuda-13.5-x64.zip](https://github.com/ggml-org/llama.cpp/releases/download/b13077/cudart-llama-bin-win-cuda-13.5-x64.zip) | `c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba` |
+
+GGUFは次の名前で `models` に保存します。Q4_K本体がすでにある場合は同じファイルを使用できます。
+
+| 配布元のファイル | ローカルの保存名 | SHA-256 |
+| --- | --- | --- |
+| [huihui-ai の Q4_K 本体](https://huggingface.co/huihui-ai/Huihui-gemma-4-E4B-it-qat-q4_0-unquantized-abliterated-GGUF/resolve/bc37dec4db35ea0fcad97be7a8c6b3f6a499616b/Huihui-gemma-4-E4B-it-qat-q4_0-unquantized-abliterated-Q4_K.gguf) | `Huihui-gemma-4-E4B-it-qat-q4_0-unquantized-abliterated-Q4_K.gguf` | `64434f2da081f912729e5c4732def7303eb5244d3fee493b9675bc4e9af52d4c` |
+| [UnslothのQAT版 MTP/mtp-gemma-4-E4B-it-Q4_0.gguf](https://huggingface.co/unsloth/gemma-4-E4B-it-qat-GGUF/resolve/8c5a9e4fd5482e2be20fe0bf013b4c262a8f4265/MTP/mtp-gemma-4-E4B-it-Q4_0.gguf) | `qat-mtp-gemma-4-E4B-it-Q4_0.gguf` | `423074e537504b4f9ec5eafed5c639fac82c96631626efccacdd3c4039b20605` |
+
+PowerShellの `Get-FileHash -Algorithm SHA256 -LiteralPath <ファイル名>` で照合できます。
+
+## 起動する
+
+リポジトリ直下のPowerShellで、配置先の絶対パスを入力します。ドライランの `missing_files` が空なら、次のコマンドで起動できます。
+
+```powershell
+$root = Read-Host 'ランタイムとmodelsフォルダーの共通の親フォルダー'
+.\examples\gguf\Start-Huihui.ps1 Chat -ModelRoot $root -DryRun
+.\examples\gguf\Start-Huihui.ps1 Chat -ModelRoot $root -Port 8080
+```
+
+| モード | スロット数 | 合計コンテキスト | 生成設定 |
+| --- | ---: | ---: | --- |
+| Chat | 1 | 4096 | ngram-modとQAT MTPの併用、MTP最大3、バッチ256・マイクロバッチ64、Flash Attentionオフ |
+| Parallel | 4・8・16（既定8） | 4096・8192・16384 | 各スロット1024トークン、Flash Attentionオン |
+| Edit | 1 | 4096 | ngram-modで一致長8・候補長4〜48、Flash Attentionオン |
+| Baseline | 1 | 4096 | 通常生成、Flash Attentionオン |
+
+同時リクエスト数を増やすには、Parallelモードで `-ParallelSlots` を指定します。RTX 5060で16件を同時に各192トークン生成した2回の測定では、全件の合計は経過時間当たり812.48トークン/秒（中央値）、個々の応答のデコードは54.59トークン/秒（中央値）でした。
+
+```powershell
+.\examples\gguf\Start-Huihui.ps1 Parallel -ModelRoot $root -ParallelSlots 16 -Port 8081
+```
+
+Chat以外を使うときはコマンドの `Chat` を表のモード名に変えます。モデルの読み込み後、既定ポートでは [Web UI](http://127.0.0.1:8080/) を開けます。OpenAI互換APIのベースURLは `http://127.0.0.1:8080/v1`、モデルIDは `huihui-gemma-4-e4b` です。サーバーの既定値は温度0、推論予算0です。終了は起動したPowerShellで **Ctrl+C** を押してください。
