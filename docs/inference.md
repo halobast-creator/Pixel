@@ -56,3 +56,29 @@ print(suffixes)
 最適化経路は既存Transformerと同じ重みで最後の位置のRGB予測を計算します。続きの画素を処理する際、各層の注意機構で既出画素のkey/valueを再利用します。絶対位置埋め込みを使うため、先頭が文脈窓から外れたら位置を振り直して計算します。
 
 自由文生成では文字候補が共有する画素をまとめて評価し、確定した画素の状態を次の生成に渡します。候補文字に使うバイトだけをテンソルから取り出して採点します。`--backend reference` で全位置を再計算する従来経路を選べます。学習用の `forward` とチェックポイント形式は互換です。
+
+## CPUでの測定
+
+Windows上のRyzen 7 7800X3Dで、PyTorch 2.15.0+cpu・float32・CPU 2スレッドを使用しました。同じ302,592パラメータの配布モデルから、学習に含めなかった青空文庫の3作品を使って8文字ずつ貪欲生成しました。短文・文脈窓付近・窓を超える入力を各8例選び、それぞれUTF-8バイト長を3で割った余りが0・1・2のケースを含めています。各例・各経路を1回ウォームアップし、順番を交替して3回ずつ測りました。
+
+| 実文章24例の8文字生成 | 従来経路 | 最適化経路 |
+| --- | ---: | ---: |
+| スループット（全生成文字数 / 合計生成時間） | 521文字/秒 | 1,222文字/秒 |
+| 1要求の中央値 | 15.79 ms | 5.91 ms |
+| 1要求の95パーセンタイル | 28.41 ms | 9.68 ms |
+
+同条件でのスループットは2.35倍です。これはモデルロード後、端末描画・JSON通信を除いた測定です。別の文学192例・ニュース／ブログ128例でも両経路の8文字出力が全件一致しました。速度測定の24例は長さとバイト位相を揃えており、利用者の入力分布を表すものではありません。[各試行の計時と出力ハッシュ](measurements/inference.json) · [独立した320例の出力照合](measurements/parity.json)
+
+同じモデルのRGB生成では、バッチ1と4、入力8・47・48・56画素、生成1・16画素の全16条件で出力が一致し、各条件の合計時間比は1.04〜1.85倍でした。48画素・バッチ1のprefillで、返すlogitsテンソルは144 KiBから3 KiBになり、追加するKVの論理サイズは72 KiB、KVが参照する実ストレージは108 KiBでした。プロセスのピークメモリは未測定です。
+
+旧形式の学習済み記録モデル（118,464パラメータ）でも、3種類の入力長から16画素を生成した際の時間比は1.44〜1.67倍でした。構造の大きさによる計算差を確認するため、固定乱数で初期化した384幅・6層・11,337,984パラメータのPixelでも測りました。128画素から16画素を生成した時間の中央値は266.68 msから40.29 msでした。このモデルには訓練を施しておらず、文章品質は評価対象外です。[サイズ別の条件・重み・各試行](measurements/sizes.json)
+
+### 追試
+
+[自由文データの取得手順](../examples/japanese_prose/README.ja.md)で青空文庫の本文とUD Japanese GSDの固定版ファイルを用意します。リポジトリのルートから次を実行してください。
+
+```sh
+python -m experiments.benchmark_inference --bundle examples/japanese_prose/model --data ./prose-data --dev-report examples/japanese_prose/evaluation/dev.json --output ./timings.json
+python -m experiments.check_inference_parity --data ./prose-data --bundle examples/japanese_prose/model --literary examples/japanese_prose/evaluation/literature.json --web examples/japanese_prose/evaluation/web.json --source ./ud-cache/ja_gsd-ud-test.conllu --output ./parity.json
+python -m experiments.benchmark_pixel_sizes --output ./sizes.json
+```
