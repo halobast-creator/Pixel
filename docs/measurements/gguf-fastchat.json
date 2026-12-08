@@ -1929,5 +1929,39 @@
         "paired_geometric_mean_time_reduction_percent": 1.49, "faster_paired_rounds": 20
       }
     }
+  },
+  "sampled_free_generation": {
+    "prompt_ids": ["free-4", "free-5", "free-6", "free-7", "free-8"],
+    "temperature": 0.7,
+    "seed": 42,
+    "completion_tokens_per_request": 256,
+    "common": "One slot; 4096 context; no prompt cache; thinking disabled; warm-up excluded. All requests generated real target-verified text. Quality not graded.",
+    "b13077_settings": "Flash Attention on, target backend sampler off, QAT Q4_0 MTP on GPU when present, p_min=0.0.",
+    "metrics": ["median_decode_tok_s", "total_draft_accepted", "total_draft_proposed"],
+    "runs": {
+      "b13077_target_only": [97.930, 0, 0],
+      "b13077_greedy_draft_depth_3": [149.738, 603, 1993],
+      "b13077_probabilistic_draft_depth_2": [138.402, 567, 1411],
+      "b13077_probabilistic_draft_depth_3": [156.020, 633, 1919],
+      "b13077_probabilistic_draft_depth_5": [140.298, 644, 3108],
+      "llmash_fastchat": [167.608, 546, 1649]
+    }
+  },
+  "draft_candidate_coverage": {
+    "scope": "First proposed position per verified round in llmash's step-by-step QAT path. No branch execution in this test.",
+    "settings": "LLAMA_NO_MTP_CHAIN=1, LLAMA_DRAFT_CENTROIDS=1, QAT Q4_0, maximum depth two, MTP only, temperature zero.",
+    "verified_rounds": 700,
+    "target_ids_checked_against_api": 1280,
+    "cumulative_target_hits_for_top_1_2_3": [368, 453, 494]
+  },
+  "synthetic_acceptance_diagnostic": {
+    "scope": "Artificial acceptance decisions override target verification using --spec-synth-rates. The timings below are simulator performance only.",
+    "runtime": "llmash; same GPU and centroid QAT Q4_0 draft; MTP only; free-4 through free-8; 256 tokens per request.",
+    "runs": [
+      {"unconditional_rates": [1, 1], "median_simulator_tok_s": 290.822},
+      {"unconditional_rates": [1, 1, 1], "median_simulator_tok_s": 338.906},
+      {"unconditional_rates": [1, 1, 1, 1], "median_simulator_tok_s": 389.202},
+      {"unconditional_rates": [0.90, 0.80, 0.67, 0.55], "median_simulator_tok_s": 289.979}
+    ]
   }
 }
