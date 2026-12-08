@@ -1603,5 +1603,331 @@
     "control_tok_s": 98.34,
     "lookahead_tok_s": 44.19,
     "exact_outputs": 0
+  },
+  "runtime_diagnostics": {
+    "host_scheduling": {
+      "prompt_ids": [
+        "free-4",
+        "free-5",
+        "free-6",
+        "free-7",
+        "free-8"
+      ],
+      "output_tokens_per_request": 256,
+      "protocol": "FastChat, serial A/B/A, fresh server per arm and one excluded warm-up; no CUPTI profiler. B adds -t 1 -tb 1 --poll 0. Native normalized decode rate.",
+      "sampling": "nvidia-smi every 200 ms; readings inside each request, excluding its first 250 ms. Each sensor array is [min, median, max]. All sampled P-states were P1 and neither software power cap nor hardware thermal slowdown was flagged.",
+      "runs": {
+        "default-1": {
+          "median_decode_tok_s": 175.197,
+          "exact_outputs_vs_default_1": 5,
+          "sensor_sample_count": 30,
+          "sensors": {
+            "graphics_clock_mhz": [
+              2655.0,
+              2685.0,
+              2745.0
+            ],
+            "memory_clock_mhz": [
+              13801.0,
+              13801.0,
+              13801.0
+            ],
+            "power_w": [
+              52.92,
+              141.15,
+              145.82
+            ],
+            "temperature_c": [
+              52.0,
+              60.5,
+              63.0
+            ],
+            "gpu_util_pct": [
+              53.0,
+              98.0,
+              99.0
+            ],
+            "memory_util_pct": [
+              39.0,
+              85.0,
+              86.0
+            ]
+          }
+        },
+        "one-thread-no-poll": {
+          "median_decode_tok_s": 175.162,
+          "exact_outputs_vs_default_1": 5,
+          "sensor_sample_count": 31,
+          "sensors": {
+            "graphics_clock_mhz": [
+              2625.0,
+              2655.0,
+              2715.0
+            ],
+            "memory_clock_mhz": [
+              13801.0,
+              13801.0,
+              13801.0
+            ],
+            "power_w": [
+              63.11,
+              142.19,
+              146.36
+            ],
+            "temperature_c": [
+              62.0,
+              65.0,
+              67.0
+            ],
+            "gpu_util_pct": [
+              83.0,
+              99.0,
+              99.0
+            ],
+            "memory_util_pct": [
+              68.0,
+              86.0,
+              86.0
+            ]
+          }
+        },
+        "default-2": {
+          "median_decode_tok_s": 174.113,
+          "exact_outputs_vs_default_1": 5,
+          "sensor_sample_count": 32,
+          "sensors": {
+            "graphics_clock_mhz": [
+              2625.0,
+              2640.0,
+              2677.0
+            ],
+            "memory_clock_mhz": [
+              13801.0,
+              13801.0,
+              13801.0
+            ],
+            "power_w": [
+              47.29,
+              143.46,
+              145.27
+            ],
+            "temperature_c": [
+              63.0,
+              66.0,
+              68.0
+            ],
+            "gpu_util_pct": [
+              98.0,
+              99.0,
+              99.0
+            ],
+            "memory_util_pct": [
+              85.0,
+              85.5,
+              86.0
+            ]
+          }
+        }
+      }
+    },
+    "native_cupti_activity": {
+      "runtime": "llmash",
+      "profile": "fast",
+      "prompt_id": "free-4",
+      "protocol": "One request following warm-up. CUPTI runs inside the server process. The request interval includes prompt processing. Profiler overhead was not calibrated against a matched unprofiled request.",
+      "redistributable": {
+        "manifest": "https://developer.download.nvidia.com/compute/cuda/redist/redistrib_13.3.0.json",
+        "component": "cuda_cupti",
+        "version": "13.3.35",
+        "sha256": "51d7b1a6e66f343cda1dff0fbd3309a0031034834f33f825e6ab87b7ad0b174b"
+      },
+      "predicted_n": 96,
+      "predicted_ms": 601.032,
+      "normalized_decode_tok_s": 158.061,
+      "request_wall_ms": 683.363,
+      "cupti_interval_ms": 683.357,
+      "draft_n": 123,
+      "draft_n_accepted": 44,
+      "event_counts": {
+        "kernel": 60687,
+        "memcpy": 1414,
+        "memset": 1,
+        "synchronization": 272,
+        "runtime_api": 21789,
+        "driver_api": 2204
+      },
+      "dropped_records": 0,
+      "kernel_union_ms": 532.56,
+      "kernel_union_fraction": 0.77933,
+      "memcpy_union_ms": 1.33,
+      "kernel_memcpy_memset_union_ms": 533.386,
+      "kernel_memcpy_memset_union_fraction": 0.78054,
+      "synchronization_activity_union_ms": 485.252,
+      "host_sync_api_union_ms": 485.275,
+      "host_sync_overlapping_gpu_ms": 479.416,
+      "host_sync_without_observed_gpu_ms": 5.86,
+      "neither_gpu_nor_host_sync_ms": 144.111,
+      "sum_individual_kernel_ms": 672.283,
+      "kernel_groups": {
+        "Q4_K_matvec": {
+          "count": 13350,
+          "summed_ms": 319.055,
+          "within_group_union_ms": 308.49
+        },
+        "Q6_K_matvec": {
+          "count": 1701,
+          "summed_ms": 140.108,
+          "within_group_union_ms": 140.108
+        },
+        "quantize_q8_1": {
+          "count": 16771,
+          "summed_ms": 62.068,
+          "within_group_union_ms": 62.068
+        },
+        "flash_attention": {
+          "count": 4888,
+          "summed_ms": 31.206,
+          "within_group_union_ms": 30.807
+        }
+      },
+      "overlap_note": "Busy covers the union of event intervals within the request. Kernel sums and host waits can overlap. Remaining time does not identify how much was CPU computation."
+    },
+    "aligned_270m_draft": {
+      "prompt_ids": [
+        "free-4",
+        "free-5",
+        "free-6",
+        "free-7",
+        "free-8"
+      ],
+      "output_tokens_per_request": 256,
+      "protocol": "One slot; same Huihui target. Translation uses ik with the source Gemma 3 270M IT Q8_0 and role-marker replacements. Alignment uses the target tokenizer and remaps the proposal embedding rows. Compare within ik at depth 3 to isolate the vocabulary change; the b13077 comparisons also change runtime. Exact outputs compare full response text. No quality scoring.",
+      "source_sha256": "0ef57d2c838458a1952664260dcba38e5bdda37494f3af732f06e4add24068e3",
+      "target_sha256": "64434f2da081f912729e5c4732def7303eb5244d3fee493b9675bc4e9af52d4c",
+      "aligned_draft_sha256": "497c8bea6ccecefa7d6dabb1f45782bb70a7dbba925dd8807614ccfc8bc543a7",
+      "aligned_draft_bytes": 300813504,
+      "row_map_sha256": "d5997b3acb529ab8d5efcbc361c3dc62019aa3d7ed4ffa55b95adabb1f0148e2",
+      "verified_embedding_rows": 262144,
+      "unmodified_other_tensors": 235,
+      "mapping_counts": {
+        "same_text_and_id": 255908,
+        "unknown_proxy": 15,
+        "same_text_other_id": 6187,
+        "turn_or_image_boundary": 4,
+        "equivalent_space_run": 30
+      },
+      "runs": {
+        "small270d3": {
+          "runtime": "ik",
+          "vocabulary": "translate",
+          "max_draft_tokens": 3,
+          "p_min": 0,
+          "normalized_decode_tok_s_by_prompt": [
+            70.026,
+            59.403,
+            70.503,
+            64.634,
+            62.066
+          ],
+          "median_normalized_decode_tok_s": 64.634,
+          "exact_outputs_vs_small270d3": 5,
+          "draft_n": 2012,
+          "draft_n_accepted": 596
+        },
+        "aligned270-ik3": {
+          "runtime": "ik",
+          "vocabulary": "aligned",
+          "max_draft_tokens": 3,
+          "p_min": 0,
+          "normalized_decode_tok_s_by_prompt": [
+            69.959,
+            59.691,
+            70.226,
+            64.751,
+            62.147
+          ],
+          "median_normalized_decode_tok_s": 64.751,
+          "exact_outputs_vs_small270d3": 5,
+          "draft_n": 2016,
+          "draft_n_accepted": 596
+        },
+        "aligned270-simple3": {
+          "runtime": "b13077",
+          "vocabulary": "aligned",
+          "max_draft_tokens": 3,
+          "p_min": 0,
+          "normalized_decode_tok_s_by_prompt": [
+            93.211,
+            85.946,
+            94.407,
+            83.696,
+            82.985
+          ],
+          "median_normalized_decode_tok_s": 85.946,
+          "exact_outputs_vs_small270d3": 0,
+          "draft_n": 1982,
+          "draft_n_accepted": 609
+        },
+        "aligned270-simple4p": {
+          "runtime": "b13077",
+          "vocabulary": "aligned",
+          "max_draft_tokens": 4,
+          "p_min": 0.3,
+          "normalized_decode_tok_s_by_prompt": [
+            79.939,
+            72.399,
+            83.756,
+            76.223,
+            74.946
+          ],
+          "median_normalized_decode_tok_s": 76.223,
+          "exact_outputs_vs_small270d3": 0,
+          "draft_n": 2396,
+          "draft_n_accepted": 614
+        }
+      }
+    },
+    "legacy_matvec": {
+      "profile": "FastChat, free-4 through free-8, 256 generated tokens each",
+      "GGML_CUDA_MMVQ_WR": 0,
+      "median_decode_tok_s_by_GGML_CUDA_MMVQ_ONE_ROW": {"0": 151.771, "1": 146.041},
+      "exact_outputs_vs_fastmix2_for_either_setting": 0
+    },
+    "independent_draft_tree": {
+      "backend": "b13077",
+      "source": "https://github.com/ggml-org/llama.cpp/tree/9b2d8001a3c9a1451e5de7cc480833801b8f4b82/examples/speculative",
+      "method": "Local standalone adaptation using the aligned 270M draft, greedy target and independent draft top-32 probabilities. Split threshold 0.05, maximum four branches and three proposed positions.",
+      "prompt_ids": ["free-1", "free-2", "free-3"],
+      "completion_tokens_each": 192,
+      "metric": "Median of (generated IDs - 1) / native decode seconds. Model load and prefill excluded.",
+      "target_only_tok_s": 98.454,
+      "tree_tok_s": 61.564,
+      "target_verification_rounds": 285,
+      "rounds_with_multiple_branches": 260,
+      "extra_branches": 727,
+      "accepted_draft_tokens": 289,
+      "accepted_non_top1_draft_tokens": 58,
+      "fully_matching_greedy_outputs": 1,
+      "common_prefix_lengths": [13, 192, 4]
+    },
+    "q4_k_warp_geometry": {
+      "scope": "Isolated Q4_K 3-column CUDA kernels on actual target weights with seeded synthetic Q8_1 inputs. No server or generated-token measurements.",
+      "upstream_commit": "e70817ac1a59a649f0cb2f0239708832da4aac9c",
+      "nvrtc": "12.8, sm_120",
+      "rows_per_warp": [1, 2, 4],
+      "warps_per_block": [2, 4, 8],
+      "default": [2, 4],
+      "l2_mib": 24,
+      "timing": "CUDA events with both same-layer and rotating-16-layer graphs, in 21 paired rounds per configuration.",
+      "all_nine_shapes_equal_fp32_values_per_shape": 589824,
+      "rotating_fused_ffn": {
+        "weight_mib": 450, "shape": [2, 2], "default_median_us": 87.63, "candidate_median_us": 85.20,
+        "paired_geometric_mean_time_reduction_percent": 1.17, "faster_paired_rounds": 18
+      },
+      "rotating_attention_q": {
+        "weight_mib": 45, "shape": [4, 2], "default_median_us": 9.74, "candidate_median_us": 9.53,
+        "paired_geometric_mean_time_reduction_percent": 1.49, "faster_paired_rounds": 20
+      }
+    }
   }
 }
