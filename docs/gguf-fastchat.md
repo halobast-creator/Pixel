@@ -34,3 +34,43 @@ WindowsのRTX 5060 8 GBで、Huihui Gemma 4 E4B Q4_Kを使って1件ずつ生成
 全ランタイムでデコード速度を `1000 × (predicted_n − 1) / predicted_ms` に揃えました。最初のトークンは入力処理で得られます。応答時間は非ストリーミングの送信から受信までです。温度0、seed 42、思考出力無効、並列数1、文脈長4096とし、ウォームアップ1回を除外しました。各要求でプロンプトキャッシュを無効にし、前の要求のプロンプトを再利用していません。[既存設問と期待値](measurements/gguf-cuda.json)
 
 別の教師強制測定では、b13077の本体が事前に生成したトークン列を同じ本体に4位置ずつ与え、同期と各位置のargmaxまでを測りました。5問×2回、各192位置で、48呼び出しの平均を求めてから10試行の中央値を取ると **10.493 ms/呼び出し、381.2検証位置/秒** でした。実際の自由回答では助手が候補を生成し、本体が棄却した位置以降を再計算します。381.2は固定済みのトークンを検証した処理能力です。[集計値と測定条件](measurements/gguf-fastchat.json)
+
+## 初見の設問と別のドラフトでの検証
+
+元の設問とは別の日本語自由回答5問でも、FastChatは中央値174.48 tok/sでした。別途Huihuiに作らせた32回答から次のトークンを引く静的な辞書を作り、同じ5問で比較したところ、辞書を追加した設定は169.36 tok/sでした。両設定で全文が一致したのは1問です。
+
+元の自由回答5問に戻して、NVIDIAのBolt E4B用DFlashで最大7個の候補を提案し、Huihui本体で検証すると124.08 tok/sでした。同じ5問でFastChatを公開ベンチから再測定した結果は **174.92 tok/s** で、前回の174.50 tok/sの試行と5回答すべての全文が一致しました。[NVIDIAのドラフト](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB-DFlash/blob/0949a2eb7152ec6fda1a91ff9302aecbcd464fbf/README.md)・[追加実験の集計](measurements/gguf-fastchat.json)
+
+FastChatで別に測った英語の自由回答は191.81、英語のPython実装依頼は210.35、タイ語の自由回答は186.68 tok/sでした。それぞれ5問、各256トークンで打ち切り、内容やプログラムの正しさは未採点です。書式付き日本語原稿の訂正4問は855.56 tok/sで、改行を含む訂正後の全文が期待値と4件とも一致しました。
+
+BoltのドラフトだけをBF16からQ4_0にすると、同じ5問で124.08から135.88 tok/sに上がりました。ikで独立したGemma 3 270M ITの候補をHuihuiの語彙に再変換する構成は、候補長3で64.63、候補長7で45.99 tok/sでした。ikのJacobi CLIも別の3問で比較しました。各問192トークンを生成し、各問の先頭1トークン以降の区間を合計すると、通常CLIは98.34、Jacobiは44.19 tok/sでした。
+
+FastChatの初回測定では、5問を通じて初回を除く1,275トークンのうち578個がドラフトから採用されました。残り697個を本体の検証回数として換算すると、1回平均10.50 msで1.83トークン進んだ計算です。この時間のまま300 tok/sに達するには平均3.15トークンが必要です。
+
+## FastChatの再測定
+
+下のPowerShellはリポジトリのルートから実行します。サーバーは空いているローカルポートで起動し、測定後に終了します。モデルのフォルダー構成は起動スクリプトと共通です。[モデルの準備](qat-centroids.md)
+
+```powershell
+$modelRoot = Read-Host 'モデルを配置したフォルダー'
+$target = Join-Path $modelRoot 'models/Huihui-gemma-4-E4B-it-qat-q4_0-unquantized-abliterated-Q4_K.gguf'
+$draft = Join-Path $modelRoot 'centroid-assistant/qat-mtp-gemma-4-E4B-it-Q4_0-centroids.gguf'
+$server = Join-Path $modelRoot 'llmash-v0.6.2a-cu13/llama-server.exe'
+$questions = (Get-Content docs/measurements/gguf-cuda.json -Raw -Encoding UTF8 | ConvertFrom-Json).prompts
+$promptsFile = New-TemporaryFile
+4..8 | ForEach-Object { $questions."free-$_".prompt } | ConvertTo-Json | Set-Content -Encoding UTF8 $promptsFile
+$previousCentroids = $env:LLAMA_DRAFT_CENTROIDS
+try {
+    $env:LLAMA_DRAFT_CENTROIDS = '1'
+    python -m experiments.bench_gguf --chat --server $server --model $target --draft-model $draft `
+        --prompts-file $promptsFile --parallel 1 --ctx-size 4096 --gpu-layers 999 --n-predict 256 `
+        --output fastchat-result.json --server-args --no-ui --cache-ram 0 --fit off -fa on `
+        --reasoning off --reasoning-budget -1 -bs -ngld 999 -b 256 -ub 64 `
+        --spec-type 'ngram-mod,draft-mtp' --spec-draft-n-max 2 --spec-ngram-mod-n-match 8 `
+        --spec-ngram-mod-n-min 4 --spec-ngram-mod-n-max 48
+} finally {
+    $env:LLAMA_DRAFT_CENTROIDS = $previousCentroids
+}
+```
+
+結果JSONの `runs[0].median_normalized_decode_tps` が設問ごとのデコード速度の中央値です。`tokens_per_wall_second` は全要求の生成トークン数を送受信も含む経過時間で割った値です。

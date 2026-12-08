@@ -13,6 +13,8 @@ tuning flags follow --server-args. For manuscript correction, for example:
     --server-args --no-ui --cache-ram 0 --reasoning-budget 0 --spec-type ngram-mod --spec-ngram-mod-n-match 8 --spec-ngram-mod-n-min 4 --spec-ngram-mod-n-max 48
 The JSON contains local model paths, prompts, generated text, timing data and any
 returned token IDs. Each width replays the same prompts against the same process.
+Each request's normalized_decode_tps excludes the first token: (predicted_n - 1)
+* 1000 / predicted_ms. Each run reports the median of available request rates.
 """
 
 import argparse
@@ -25,6 +27,7 @@ import math
 import os
 from pathlib import Path
 import socket
+from statistics import median
 import subprocess
 from threading import Barrier
 import time
@@ -45,8 +48,9 @@ PROMPTS = (
 TUNING_FLAGS = {
     "--spec-type", "--spec-draft-n-max", "--spec-draft-n-min", "--spec-draft-p-min",
     "--spec-ngram-mod-n-match", "--spec-ngram-mod-n-min", "--spec-ngram-mod-n-max",
-    "--backend-sampling", "--spec-draft-backend-sampling", "--no-spec-draft-backend-sampling",
-    "--reasoning-budget", "--cache-ram", "--no-ui",
+    "-bs", "--backend-sampling", "--spec-draft-backend-sampling", "--no-spec-draft-backend-sampling",
+    "-ngld", "--spec-draft-ngl", "--gpu-layers-draft", "--n-gpu-layers-draft",
+    "--reasoning", "--reasoning-budget", "--cache-ram", "--no-ui",
     "--flash-attn", "-fa", "--cache-type-k", "--cache-type-v", "-ctk", "-ctv",
     "--batch-size", "--ubatch-size", "-b", "-ub", "--threads", "-t", "--threads-batch",
     "--fit", "--fit-target", "--no-mmap", "--mmap", "--no-warmup", "--no-kv-offload",
@@ -142,6 +146,17 @@ def prepare(user_text, args):
     return user_text, messages
 
 
+def normalized_decode_tps(timings):
+    count = timings.get("predicted_n")
+    duration_ms = timings.get("predicted_ms")
+    if type(count) is not int or count <= 1:
+        return None
+    if type(duration_ms) not in (int, float) or not math.isfinite(duration_ms) or duration_ms <= 0:
+        return None
+    rate = (count - 1) * 1000 / duration_ms
+    return rate if math.isfinite(rate) else None
+
+
 def complete(port, prompt, n_predict, timeout, origin, gate):
     user_text, messages = prompt
     if messages is None:
@@ -159,7 +174,7 @@ def complete(port, prompt, n_predict, timeout, origin, gate):
     ended = time.perf_counter() - origin
     timings = response.get("timings")
     if not isinstance(timings, dict):
-        raise ValueError(f"{endpoint} did not return native timings")
+        timings = {}
     if messages is None:
         output = response.get("content")
         generated = response.get("tokens_predicted", timings.get("predicted_n"))
@@ -183,7 +198,8 @@ def complete(port, prompt, n_predict, timeout, origin, gate):
     if type(generated) is not int or generated < 0:
         raise ValueError("llama-server did not return a generated-token count")
     return dict(prompt=user_text, output=output, **details, generated_tokens=generated, token_ids=token_ids,
-                timings=timings, speculation_counters=measured_counters(response), slot=response.get("id_slot"),
+                timings=timings, normalized_decode_tps=normalized_decode_tps(timings),
+                speculation_counters=measured_counters(response), slot=response.get("id_slot"),
                 start_s=started, end_s=ended, latency_s=ended - started)
 
 
@@ -213,9 +229,12 @@ def benchmark(port, args):
                     prompts = prepared[start:start + width]
                     groups.append(wave(pool, port, prompts, args.n_predict, args.timeout, origin))
                 elapsed = groups[-1]["end_s"] - groups[0]["start_s"]
-                count = sum(row["generated_tokens"] for group in groups for row in group["requests"])
+                rows = [row for group in groups for row in group["requests"]]
+                count = sum(row["generated_tokens"] for row in rows)
+                rates = [row["normalized_decode_tps"] for row in rows if row["normalized_decode_tps"] is not None]
                 runs.append(dict(repeat=repeat, parallel=width, generated_tokens=count, wall_s=elapsed,
-                                 tokens_per_wall_second=count / elapsed, waves=groups))
+                                 tokens_per_wall_second=count / elapsed,
+                                 median_normalized_decode_tps=median(rates) if rates else None, waves=groups))
     return runs
 
 
@@ -224,7 +243,8 @@ def main():
     parser.add_argument("--server", required=True, type=Path)
     parser.add_argument("--model", required=True, type=Path)
     parser.add_argument("--draft-model", type=Path, help="Separate local GGUF for the native -md option")
-    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--output", required=True, type=Path,
+                        help="JSON with per-request decode rates excluding the first token and their per-run median")
     parser.add_argument("--dll-dir", type=Path)
     parser.add_argument("--parallel", nargs="+", type=int, default=[1])
     parser.add_argument("--requests", type=int, help="Distinct prompts for each width (default: 4 built-in, or all from file)")

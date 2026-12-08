@@ -43,10 +43,14 @@ class Handler(BaseHTTPRequestHandler):
             if d != expected or not isinstance(d["max_tokens"], int) or not isinstance(d["messages"], list):
                 self.reply({}, 400)
                 return
-            self.reply({"choices": [{"message": {"role": "assistant", "content": d["messages"][-1]["content"]},
-                                     "finish_reason": "stop"}],
-                        "usage": {"completion_tokens": 2, "prompt_tokens": 7, "total_tokens": 9},
-                        "timings": {"predicted_n": 1, "predicted_ms": 15.0, "draft_n": 3, "draft_n_accepted": 1}})
+            text = d["messages"][-1]["content"]
+            reply = {"choices": [{"message": {"role": "assistant", "content": text}, "finish_reason": "stop"}],
+                     "usage": {"completion_tokens": 2, "prompt_tokens": 7, "total_tokens": 9}}
+            if text != "計時なし":
+                count = 2 if text in ("短い計時", "長い計時") else 1
+                duration = 20.0 if text == "長い計時" else 10.0
+                reply["timings"] = {"predicted_n": count, "predicted_ms": duration, "draft_n": 3, "draft_n_accepted": 1}
+            self.reply(reply)
             return
         if (self.path != "/completion" or d["cache_prompt"] or d["temperature"] != 0 or d["seed"] != 7 or
                 d["stream"] or not d["return_tokens"]):
@@ -107,6 +111,8 @@ def test_real_child_control_concurrency_and_metrics(child_and_args, tmp_path, mo
         width = run["parallel"]
         assert run["generated_tokens"] == 8 and run["tokens_per_wall_second"] == 8 / run["wall_s"]
         rows = [r for group in run["waves"] for r in group["requests"]]
+        assert [r["normalized_decode_tps"] for r in rows] == [100, 100]
+        assert run["median_normalized_decode_tps"] == 100
         assert max(r["timings"]["test_active"] for r in rows) == width
         assert [r["prompt"] for r in rows] == list(bench_gguf.PROMPTS[:2])
         assert all(r["output"] == "mock" and r["token_ids"] == [42] * 4 for r in rows)
@@ -122,29 +128,45 @@ def test_error_inside_server_context_terminates_only_spawned_child(child_and_arg
     assert len(children) == 1 and children[0].poll() is not None
 
 
-def test_native_chat_and_local_draft_model(child_and_args, tmp_path, monkeypatch, bench_gguf):
+@pytest.mark.parametrize(("extra_prompts", "draft_layers_flag"), [
+    ([], "-ngld"),
+    (["短い計時", "長い計時", "計時なし"], "--n-gpu-layers-draft"),
+])
+def test_native_chat_and_local_draft_model(child_and_args, tmp_path, monkeypatch, bench_gguf,
+                                          extra_prompts, draft_layers_flag):
     children, args = child_and_args
     output = tmp_path / "chat.json"
     prompts = tmp_path / "prompts.json"
-    prompts.write_text('["こんにちは"]', encoding="utf-8")
+    prompts.write_text(json.dumps(["こんにちは", *extra_prompts], ensure_ascii=False), encoding="utf-8")
     flags = ["--spec-type", "ngram-mod", "--spec-ngram-mod-n-match", "8", "--spec-ngram-mod-n-min", "4",
-             "--spec-ngram-mod-n-max", "48", "--no-ui", "--cache-ram", "0", "--reasoning-budget", "0"]
+             "--spec-ngram-mod-n-max", "48", "--no-ui", "--cache-ram", "0", "-bs", "--reasoning", "off",
+             "--reasoning-budget", "-1", draft_layers_flag, "999"]
     monkeypatch.setattr(sys, "argv", ["bench", "--server", str(args.server), "--model", str(args.model),
                                      "--output", str(output), "--prompts-file", str(prompts), "--chat",
                                      "--system", "簡潔に。", "--draft-model", str(args.model),
                                      "--server-args", *flags])
     bench_gguf.main()
     report = json.loads(output.read_text(encoding="utf-8"))
-    row, = report["runs"][0]["waves"][0]["requests"]
+    run, = report["runs"]
+    rows = [r for group in run["waves"] for r in group["requests"]]
+    row = rows[0]
+    if extra_prompts:
+        assert [r["normalized_decode_tps"] for r in rows] == [None, 100, 50, None]
+        assert run["median_normalized_decode_tps"] == 75
+        assert rows[-1]["timings"] == {} and rows[-1]["generated_tokens"] == 2
+    else:
+        assert row["normalized_decode_tps"] is None and run["median_normalized_decode_tps"] is None
     assert row["prompt"] == "こんにちは"
     assert (report["endpoint"], report["seed"]) == ("/v1/chat/completions", 42)
     assert row["messages"] == [{"role": "system", "content": "簡潔に。"}, {"role": "user", "content": "こんにちは"}]
     assert row["rendered_prompt"] is None and row["token_ids"] is None
     assert row["output"] == row["message"]["content"] == "こんにちは"
     assert row["finish_reason"] == "stop"
-    assert row["generated_tokens"] == row["usage"]["completion_tokens"] == report["runs"][0]["generated_tokens"] == 2
+    assert row["generated_tokens"] == row["usage"]["completion_tokens"] == 2
+    assert run["generated_tokens"] == 2 * len(rows)
     assert row["timings"]["predicted_n"] == 1
     assert row["speculation_counters"] == {"timings.draft_n": 3, "timings.draft_n_accepted": 1}
     assert report["draft_model"] == str(args.model.resolve())
     assert "-md" in children[0].args
+    assert report["server_args"] == flags
     assert children[0].args[-len(flags):] == flags
