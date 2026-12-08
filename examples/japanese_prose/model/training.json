@@ -1,0 +1,71 @@
+{
+  "python": "3.12.13",
+  "torch": "2.15.0+cpu",
+  "transformers": "5.27.0",
+  "device": "cpu",
+  "threads": 4,
+  "seed": 23,
+  "steps": 1800,
+  "batch": 24,
+  "pixels": 48,
+  "char_order": 4,
+  "eligible_starts": 331188,
+  "characters": 331676,
+  "parameters": 302592,
+  "elapsed_seconds": 28.0,
+  "learning_rate": 0.002,
+  "train_files": {
+    "000042.txt": "0c14d1cc808528c1bdc1708e333a11db478098525c1a9899e926bff5b0a61905",
+    "000127.txt": "56be4c441fccc7158b25668199fd024bb3834cfabed98e0f40e38345d8c5ea54",
+    "000329.txt": "03021834ea6a666c487b1186308b196cb110bf40db3c28c057459dd06b1bfddf",
+    "000673.txt": "6d4fa85797b474f1af00b0753cd96c54ff7e5488a12f3ee2e05ca769080edba0",
+    "000689.txt": "ffcbb66c38fd9076c9d198c07132125869fdd45b5cdc44c64e047ea64cea436b",
+    "000752.txt": "bf8fcebf3d66fe343dcc3d2312f68b24c99d96d222e697433fafa7692eb995db",
+    "000776.txt": "5bf94f64a603de50e1e77803c1821c02ee0354f54186996867e9da1b64183ee9",
+    "001669.txt": "506465c7edf82cfc9e2fa3eb71ab0479229c879dd2e2c9b6a7dd8ebe25407a62",
+    "042377.txt": "523f1d6185f5f05794c1db984e077021d2e5e91d4e61a688f6f22cc44133266e",
+    "045245.txt": "0c79b823111244e297fa4ba02f901f7dc57761d255e372979642de14bbc1cfdb"
+  },
+  "history": [
+    {
+      "step": 1,
+      "train_batch_bpb": 7.9456032853759835
+    },
+    {
+      "step": 200,
+      "train_batch_bpb": 3.267762549094227
+    },
+    {
+      "step": 400,
+      "train_batch_bpb": 3.080761341262172
+    },
+    {
+      "step": 600,
+      "train_batch_bpb": 3.093366637674511
+    },
+    {
+      "step": 800,
+      "train_batch_bpb": 2.9409315349087692
+    },
+    {
+      "step": 1000,
+      "train_batch_bpb": 3.0185675991959564
+    },
+    {
+      "step": 1200,
+      "train_batch_bpb": 2.7934632910999455
+    },
+    {
+      "step": 1400,
+      "train_batch_bpb": 2.8380857377101587
+    },
+    {
+      "step": 1600,
+      "train_batch_bpb": 2.8681928485875514
+    },
+    {
+      "step": 1800,
+      "train_batch_bpb": 2.8093431371847117
+    }
+  ]
+}

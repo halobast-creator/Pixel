@@ -1,0 +1,476 @@
+{
+  "train_rows": 72,
+  "heldout_rows": 24,
+  "most_frequent_correct": 6,
+  "lookup_correct": 24,
+  "steps": 400,
+  "batch_size": 24,
+  "learning_rate": 0.002,
+  "checkpoint_seed": 7,
+  "device": "cpu",
+  "threads": 2,
+  "python": "3.12.13",
+  "torch": "2.15.0+cpu",
+  "transformers": "5.27.0",
+  "runs": [
+    {
+      "seed": 7,
+      "untrained_correct": 0,
+      "correct": 24,
+      "suggested_correct": 24,
+      "parameters": 118464,
+      "predictions": [
+        {
+          "prompt": "設備01｜入力：清掃｜記録案：",
+          "expected": "清掃実施。",
+          "predicted": "清掃実施。",
+          "suggested": "清掃実施。"
+        },
+        {
+          "prompt": "設備02｜入力：点検｜記録案：",
+          "expected": "点検実施。",
+          "predicted": "点検実施。",
+          "suggested": "点検実施。"
+        },
+        {
+          "prompt": "設備03｜入力：交換｜記録案：",
+          "expected": "交換実施。",
+          "predicted": "交換実施。",
+          "suggested": "交換実施。"
+        },
+        {
+          "prompt": "設備04｜入力：調整｜記録案：",
+          "expected": "調整実施。",
+          "predicted": "調整実施。",
+          "suggested": "調整実施。"
+        },
+        {
+          "prompt": "設備05｜入力：清掃｜記録案：",
+          "expected": "清掃実施。",
+          "predicted": "清掃実施。",
+          "suggested": "清掃実施。"
+        },
+        {
+          "prompt": "設備06｜入力：点検｜記録案：",
+          "expected": "点検実施。",
+          "predicted": "点検実施。",
+          "suggested": "点検実施。"
+        },
+        {
+          "prompt": "設備07｜入力：交換｜記録案：",
+          "expected": "交換実施。",
+          "predicted": "交換実施。",
+          "suggested": "交換実施。"
+        },
+        {
+          "prompt": "設備08｜入力：調整｜記録案：",
+          "expected": "調整実施。",
+          "predicted": "調整実施。",
+          "suggested": "調整実施。"
+        },
+        {
+          "prompt": "設備09｜入力：清掃｜記録案：",
+          "expected": "清掃実施。",
+          "predicted": "清掃実施。",
+          "suggested": "清掃実施。"
+        },
+        {
+          "prompt": "設備10｜入力：点検｜記録案：",
+          "expected": "点検実施。",
+          "predicted": "点検実施。",
+          "suggested": "点検実施。"
+        },
+        {
+          "prompt": "設備11｜入力：交換｜記録案：",
+          "expected": "交換実施。",
+          "predicted": "交換実施。",
+          "suggested": "交換実施。"
+        },
+        {
+          "prompt": "設備12｜入力：調整｜記録案：",
+          "expected": "調整実施。",
+          "predicted": "調整実施。",
+          "suggested": "調整実施。"
+        },
+        {
+          "prompt": "設備13｜入力：清掃｜記録案：",
+          "expected": "清掃実施。",
+          "predicted": "清掃実施。",
+          "suggested": "清掃実施。"
+        },
+        {
+          "prompt": "設備14｜入力：点検｜記録案：",
+          "expected": "点検実施。",
+          "predicted": "点検実施。",
+          "suggested": "点検実施。"
+        },
+        {
+          "prompt": "設備15｜入力：交換｜記録案：",
+          "expected": "交換実施。",
+          "predicted": "交換実施。",
+          "suggested": "交換実施。"
+        },
+        {
+          "prompt": "設備16｜入力：調整｜記録案：",
+          "expected": "調整実施。",
+          "predicted": "調整実施。",
+          "suggested": "調整実施。"
+        },
+        {
+          "prompt": "設備17｜入力：清掃｜記録案：",
+          "expected": "清掃実施。",
+          "predicted": "清掃実施。",
+          "suggested": "清掃実施。"
+        },
+        {
+          "prompt": "設備18｜入力：点検｜記録案：",
+          "expected": "点検実施。",
+          "predicted": "点検実施。",
+          "suggested": "点検実施。"
+        },
+        {
+          "prompt": "設備19｜入力：交換｜記録案：",
+          "expected": "交換実施。",
+          "predicted": "交換実施。",
+          "suggested": "交換実施。"
+        },
+        {
+          "prompt": "設備20｜入力：調整｜記録案：",
+          "expected": "調整実施。",
+          "predicted": "調整実施。",
+          "suggested": "調整実施。"
+        },
+        {
+          "prompt": "設備21｜入力：清掃｜記録案：",
+          "expected": "清掃実施。",
+          "predicted": "清掃実施。",
+          "suggested": "清掃実施。"
+        },
+        {
+          "prompt": "設備22｜入力：点検｜記録案：",
+          "expected": "点検実施。",
+          "predicted": "点検実施。",
+          "suggested": "点検実施。"
+        },
+        {
+          "prompt": "設備23｜入力：交換｜記録案：",
+          "expected": "交換実施。",
+          "predicted": "交換実施。",
+          "suggested": "交換実施。"
+        },
+        {
+          "prompt": "設備24｜入力：調整｜記録案：",
+          "expected": "調整実施。",
+          "predicted": "調整実施。",
+          "suggested": "調整実施。"
+        }
+      ]
+    },
+    {
+      "seed": 17,
+      "untrained_correct": 0,
+      "correct": 24,
+      "suggested_correct": 24,
+      "parameters": 118464,
+      "predictions": [
+        {
+          "prompt": "設備01｜入力：清掃｜記録案：",
+          "expected": "清掃実施。",
+          "predicted": "清掃実施。",
+          "suggested": "清掃実施。"
+        },
+        {
+          "prompt": "設備02｜入力：点検｜記録案：",
+          "expected": "点検実施。",
+          "predicted": "点検実施。",
+          "suggested": "点検実施。"
+        },
+        {
+          "prompt": "設備03｜入力：交換｜記録案：",
+          "expected": "交換実施。",
+          "predicted": "交換実施。",
+          "suggested": "交換実施。"
+        },
+        {
+          "prompt": "設備04｜入力：調整｜記録案：",
+          "expected": "調整実施。",
+          "predicted": "調整実施。",
+          "suggested": "調整実施。"
+        },
+        {
+          "prompt": "設備05｜入力：清掃｜記録案：",
+          "expected": "清掃実施。",
+          "predicted": "清掃実施。",
+          "suggested": "清掃実施。"
+        },
+        {
+          "prompt": "設備06｜入力：点検｜記録案：",
+          "expected": "点検実施。",
+          "predicted": "点検実施。",
+          "suggested": "点検実施。"
+        },
+        {
+          "prompt": "設備07｜入力：交換｜記録案：",
+          "expected": "交換実施。",
+          "predicted": "交換実施。",
+          "suggested": "交換実施。"
+        },
+        {
+          "prompt": "設備08｜入力：調整｜記録案：",
+          "expected": "調整実施。",
+          "predicted": "調整実施。",
+          "suggested": "調整実施。"
+        },
+        {
+          "prompt": "設備09｜入力：清掃｜記録案：",
+          "expected": "清掃実施。",
+          "predicted": "清掃実施。",
+          "suggested": "清掃実施。"
+        },
+        {
+          "prompt": "設備10｜入力：点検｜記録案：",
+          "expected": "点検実施。",
+          "predicted": "点検実施。",
+          "suggested": "点検実施。"
+        },
+        {
+          "prompt": "設備11｜入力：交換｜記録案：",
+          "expected": "交換実施。",
+          "predicted": "交換実施。",
+          "suggested": "交換実施。"
+        },
+        {
+          "prompt": "設備12｜入力：調整｜記録案：",
+          "expected": "調整実施。",
+          "predicted": "調整実施。",
+          "suggested": "調整実施。"
+        },
+        {
+          "prompt": "設備13｜入力：清掃｜記録案：",
+          "expected": "清掃実施。",
+          "predicted": "清掃実施。",
+          "suggested": "清掃実施。"
+        },
+        {
+          "prompt": "設備14｜入力：点検｜記録案：",
+          "expected": "点検実施。",
+          "predicted": "点検実施。",
+          "suggested": "点検実施。"
+        },
+        {
+          "prompt": "設備15｜入力：交換｜記録案：",
+          "expected": "交換実施。",
+          "predicted": "交換実施。",
+          "suggested": "交換実施。"
+        },
+        {
+          "prompt": "設備16｜入力：調整｜記録案：",
+          "expected": "調整実施。",
+          "predicted": "調整実施。",
+          "suggested": "調整実施。"
+        },
+        {
+          "prompt": "設備17｜入力：清掃｜記録案：",
+          "expected": "清掃実施。",
+          "predicted": "清掃実施。",
+          "suggested": "清掃実施。"
+        },
+        {
+          "prompt": "設備18｜入力：点検｜記録案：",
+          "expected": "点検実施。",
+          "predicted": "点検実施。",
+          "suggested": "点検実施。"
+        },
+        {
+          "prompt": "設備19｜入力：交換｜記録案：",
+          "expected": "交換実施。",
+          "predicted": "交換実施。",
+          "suggested": "交換実施。"
+        },
+        {
+          "prompt": "設備20｜入力：調整｜記録案：",
+          "expected": "調整実施。",
+          "predicted": "調整実施。",
+          "suggested": "調整実施。"
+        },
+        {
+          "prompt": "設備21｜入力：清掃｜記録案：",
+          "expected": "清掃実施。",
+          "predicted": "清掃実施。",
+          "suggested": "清掃実施。"
+        },
+        {
+          "prompt": "設備22｜入力：点検｜記録案：",
+          "expected": "点検実施。",
+          "predicted": "点検実施。",
+          "suggested": "点検実施。"
+        },
+        {
+          "prompt": "設備23｜入力：交換｜記録案：",
+          "expected": "交換実施。",
+          "predicted": "交換実施。",
+          "suggested": "交換実施。"
+        },
+        {
+          "prompt": "設備24｜入力：調整｜記録案：",
+          "expected": "調整実施。",
+          "predicted": "調整実施。",
+          "suggested": "調整実施。"
+        }
+      ]
+    },
+    {
+      "seed": 27,
+      "untrained_correct": 0,
+      "correct": 24,
+      "suggested_correct": 24,
+      "parameters": 118464,
+      "predictions": [
+        {
+          "prompt": "設備01｜入力：清掃｜記録案：",
+          "expected": "清掃実施。",
+          "predicted": "清掃実施。",
+          "suggested": "清掃実施。"
+        },
+        {
+          "prompt": "設備02｜入力：点検｜記録案：",
+          "expected": "点検実施。",
+          "predicted": "点検実施。",
+          "suggested": "点検実施。"
+        },
+        {
+          "prompt": "設備03｜入力：交換｜記録案：",
+          "expected": "交換実施。",
+          "predicted": "交換実施。",
+          "suggested": "交換実施。"
+        },
+        {
+          "prompt": "設備04｜入力：調整｜記録案：",
+          "expected": "調整実施。",
+          "predicted": "調整実施。",
+          "suggested": "調整実施。"
+        },
+        {
+          "prompt": "設備05｜入力：清掃｜記録案：",
+          "expected": "清掃実施。",
+          "predicted": "清掃実施。",
+          "suggested": "清掃実施。"
+        },
+        {
+          "prompt": "設備06｜入力：点検｜記録案：",
+          "expected": "点検実施。",
+          "predicted": "点検実施。",
+          "suggested": "点検実施。"
+        },
+        {
+          "prompt": "設備07｜入力：交換｜記録案：",
+          "expected": "交換実施。",
+          "predicted": "交換実施。",
+          "suggested": "交換実施。"
+        },
+        {
+          "prompt": "設備08｜入力：調整｜記録案：",
+          "expected": "調整実施。",
+          "predicted": "調整実施。",
+          "suggested": "調整実施。"
+        },
+        {
+          "prompt": "設備09｜入力：清掃｜記録案：",
+          "expected": "清掃実施。",
+          "predicted": "清掃実施。",
+          "suggested": "清掃実施。"
+        },
+        {
+          "prompt": "設備10｜入力：点検｜記録案：",
+          "expected": "点検実施。",
+          "predicted": "点検実施。",
+          "suggested": "点検実施。"
+        },
+        {
+          "prompt": "設備11｜入力：交換｜記録案：",
+          "expected": "交換実施。",
+          "predicted": "交換実施。",
+          "suggested": "交換実施。"
+        },
+        {
+          "prompt": "設備12｜入力：調整｜記録案：",
+          "expected": "調整実施。",
+          "predicted": "調整実施。",
+          "suggested": "調整実施。"
+        },
+        {
+          "prompt": "設備13｜入力：清掃｜記録案：",
+          "expected": "清掃実施。",
+          "predicted": "清掃実施。",
+          "suggested": "清掃実施。"
+        },
+        {
+          "prompt": "設備14｜入力：点検｜記録案：",
+          "expected": "点検実施。",
+          "predicted": "点検実施。",
+          "suggested": "点検実施。"
+        },
+        {
+          "prompt": "設備15｜入力：交換｜記録案：",
+          "expected": "交換実施。",
+          "predicted": "交換実施。",
+          "suggested": "交換実施。"
+        },
+        {
+          "prompt": "設備16｜入力：調整｜記録案：",
+          "expected": "調整実施。",
+          "predicted": "調整実施。",
+          "suggested": "調整実施。"
+        },
+        {
+          "prompt": "設備17｜入力：清掃｜記録案：",
+          "expected": "清掃実施。",
+          "predicted": "清掃実施。",
+          "suggested": "清掃実施。"
+        },
+        {
+          "prompt": "設備18｜入力：点検｜記録案：",
+          "expected": "点検実施。",
+          "predicted": "点検実施。",
+          "suggested": "点検実施。"
+        },
+        {
+          "prompt": "設備19｜入力：交換｜記録案：",
+          "expected": "交換実施。",
+          "predicted": "交換実施。",
+          "suggested": "交換実施。"
+        },
+        {
+          "prompt": "設備20｜入力：調整｜記録案：",
+          "expected": "調整実施。",
+          "predicted": "調整実施。",
+          "suggested": "調整実施。"
+        },
+        {
+          "prompt": "設備21｜入力：清掃｜記録案：",
+          "expected": "清掃実施。",
+          "predicted": "清掃実施。",
+          "suggested": "清掃実施。"
+        },
+        {
+          "prompt": "設備22｜入力：点検｜記録案：",
+          "expected": "点検実施。",
+          "predicted": "点検実施。",
+          "suggested": "点検実施。"
+        },
+        {
+          "prompt": "設備23｜入力：交換｜記録案：",
+          "expected": "交換実施。",
+          "predicted": "交換実施。",
+          "suggested": "交換実施。"
+        },
+        {
+          "prompt": "設備24｜入力：調整｜記録案：",
+          "expected": "調整実施。",
+          "predicted": "調整実施。",
+          "suggested": "調整実施。"
+        }
+      ]
+    }
+  ]
+}

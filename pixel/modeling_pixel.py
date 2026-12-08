@@ -22,14 +22,23 @@ class PixelBlock(nn.Module):
 class PixelForCausalLM(PixelPreTrainedModel):
     def __init__(self,config):
         super().__init__(config); h=config.hidden_size
-        self.input_projection=nn.Linear(3,h); self.position=nn.Embedding(config.max_position_embeddings,h)
+        if config.input_encoding == "byte_embeddings":
+            self.byte_embeddings = nn.ModuleList(nn.Embedding(256, h) for _ in range(3))
+        else:
+            self.input_projection = nn.Linear(3, h)
+        self.position=nn.Embedding(config.max_position_embeddings,h)
         self.blocks=nn.ModuleList([PixelBlock(config) for _ in range(config.num_hidden_layers)]); self.norm=nn.LayerNorm(h,eps=config.layer_norm_eps)
         self.channel_heads=nn.ModuleList([nn.Linear(h,256) for _ in range(3)]); self.post_init()
     def forward(self,pixel_values=None,labels=None,**kwargs):
         if pixel_values is None or pixel_values.ndim!=3 or pixel_values.shape[-1]!=3: raise ValueError("pixel_values must be [B,T,3]")
         b,t,_=pixel_values.shape
         if t>self.config.max_position_embeddings: raise ValueError("Sequence exceeds context length")
-        x=self.input_projection(pixel_values.float()/127.5-1)+self.position(torch.arange(t,device=pixel_values.device))[None]
+        if self.config.input_encoding == "byte_embeddings":
+            channels = pixel_values.long().unbind(dim=-1)
+            encoded = sum(table(channel) for table, channel in zip(self.byte_embeddings, channels))
+        else:
+            encoded = self.input_projection(pixel_values.float()/127.5-1)
+        x = encoded + self.position(torch.arange(t, device=pixel_values.device))[None]
         mask=torch.triu(torch.ones(t,t,device=x.device,dtype=torch.bool),diagonal=1)
         for block in self.blocks: x=block(x,mask)
         x=self.norm(x); logits=torch.stack([head(x) for head in self.channel_heads],dim=2); loss=None
@@ -38,17 +47,60 @@ class PixelForCausalLM(PixelPreTrainedModel):
             loss=F.cross_entropy(logits[:,:-1].reshape(-1,256),labels[:,1:].long().reshape(-1))
         return CausalLMOutput(loss=loss,logits=logits)
     @torch.no_grad()
-    def generate_pixels(self,pixel_values,max_new_pixels=64,temperature=0.8,top_k=40):
-        self.eval(); out=pixel_values.unsqueeze(0) if pixel_values.ndim==2 else pixel_values
+    def generate_pixels(self, pixel_values, max_new_pixels=64, temperature=0.8, top_k=40, *, greedy=False):
+        """Append complete RGB triplets to a single sequence or a batch."""
+        self.eval()
+        out = pixel_values.unsqueeze(0) if pixel_values.ndim == 2 else pixel_values
+        if out.ndim != 3 or out.shape[-1] != 3:
+            raise ValueError("pixel_values must be [T,3] or [B,T,3]")
+        if max_new_pixels < 0:
+            raise ValueError("max_new_pixels must be non-negative")
+        if max_new_pixels and out.shape[1] == 0:
+            raise ValueError("Generation requires at least one complete RGB pixel")
         for _ in range(max_new_pixels):
-            scores=self(pixel_values=out[:,-self.config.max_position_embeddings:]).logits[:,-1]/max(temperature,1e-5)
-            if top_k:
-                threshold=scores.topk(min(top_k,256),dim=-1).values[...,-1,None]; scores=scores.masked_fill(scores<threshold,float("-inf"))
-            nxt=torch.stack([torch.multinomial(torch.softmax(scores[:,c],-1),1).squeeze(-1) for c in range(3)],dim=-1).unsqueeze(1)
-            out=torch.cat((out,nxt.to(out.dtype)),dim=1)
+            context = out[:, -self.config.max_position_embeddings:]
+            scores = self(pixel_values=context).logits[:, -1]
+            if greedy:
+                nxt = scores.argmax(dim=-1)
+            else:
+                scores = scores / max(temperature, 1e-5)
+                if top_k:
+                    threshold = scores.topk(min(top_k, 256), dim=-1).values[..., -1:]
+                    scores = scores.masked_fill(scores < threshold, float("-inf"))
+                nxt = torch.cat(
+                    [torch.multinomial(channel.softmax(-1), 1) for channel in scores.unbind(dim=1)],
+                    dim=1,
+                )
+            out = torch.cat((out, nxt.to(out.dtype).unsqueeze(1)), dim=1)
         return out
+
     @torch.no_grad()
-    def generate_text(self,prompt,max_new_pixels=64,temperature=0.8,top_k=40):
-        from .encoding import encode_text,decode_pixels
-        prefix=encode_text(prompt).float().unsqueeze(0).to(next(self.parameters()).device)
-        return decode_pixels(self.generate_pixels(prefix,max_new_pixels,temperature,top_k)[0],errors="replace")
+    def generate_text(self, prompt, max_new_pixels=64, temperature=0.8, top_k=40, *, greedy=False):
+        """Continue a UTF-8 prompt by 3 * max_new_pixels bytes, replacing invalid output on decode.
+
+        Positive-length generation needs at least three input bytes because the model
+        was trained to predict each RGB triplet from the preceding complete triplets.
+        """
+        if max_new_pixels < 0:
+            raise ValueError("max_new_pixels must be non-negative")
+        if max_new_pixels == 0:
+            return prompt
+        raw = prompt.encode("utf-8")
+        if len(raw) < 3:
+            raise ValueError("The prompt needs at least three UTF-8 bytes for generation")
+
+        aligned_end = len(raw) - len(raw) % 3
+        start = max(0, aligned_end - 3 * self.config.max_position_embeddings)
+        device = next(self.parameters()).device
+        context = torch.tensor(list(raw[start:aligned_end]), dtype=torch.uint8, device=device).view(1, -1, 3)
+        remaining = raw[aligned_end:]
+        if remaining:
+            # Channels are independent given the preceding pixels. Complete this
+            # triplet from the model and keep its already observed channels.
+            context = self.generate_pixels(context, 1, temperature, top_k, greedy=greedy)
+            context[0, -1, :len(remaining)] = context.new_tensor(list(remaining))
+
+        out = self.generate_pixels(context, max_new_pixels, temperature, top_k, greedy=greedy)
+        offset = len(raw) - start
+        new_bytes = out[0].reshape(-1)[offset:offset + 3 * max_new_pixels]
+        return prompt + bytes(new_bytes.tolist()).decode("utf-8", errors="replace")
