@@ -177,9 +177,88 @@ def _pixel_char_logprobs(model, prefix, chars):
     return scores
 
 
+class _CachedCharScorer:
+    """Keep the chosen complete triplets; a partially observed triplet is never cached."""
+
+    def __init__(self, model):
+        from .inference_cache import PixelDecoder
+
+        self.decoder = PixelDecoder(model)
+        self.device = next(model.parameters()).device
+        self.history = b""
+        self.state = None
+        self.branches = {}
+
+    def _context(self, history):
+        if history != self.history:
+            if history in self.branches:
+                states, index = self.branches[history]
+                self.state = states.select(index)
+            elif self.history and history.startswith(self.history) and len(history) - len(self.history) <= 6:
+                # At most two new complete pixels occur in a single UTF-8 character.
+                for pos in range(len(self.history), len(history), 3):
+                    pixel = self.state.pixels.new_tensor(list(history[pos:pos + 3])).view(1, 1, 3)
+                    self.state = self.decoder.advance(self.state, pixel)
+            else:
+                pixels = torch.tensor(list(history), dtype=torch.uint8, device=self.device).view(1, -1, 3)
+                self.state = self.decoder.prefill(pixels)
+            self.history = history
+        self.branches.clear()
+        return self.state
+
+    def scores(self, prefix, chars):
+        limit = self.decoder.limit
+        end = len(prefix) - len(prefix) % 3
+        history = prefix[max(0, end - 3 * limit):end]
+        partial = prefix[end:]
+        used = len(partial)
+        room = 3 - used
+        first = self._context(history)
+        heads = [first.logits]
+
+        # Build offsets into [shared first head + distinct branch heads, 3, 256].
+        # -1 indexes an extra zero (padding) after flattening log probabilities.
+        branch_ids = {}
+        indices = []
+        for char in chars:
+            raw = char.encode("utf-8")
+            offsets = [(used + i) * 256 + byte for i, byte in enumerate(raw[:room])]
+            if len(raw) > room:
+                triplet = partial + raw[:room]
+                branch = branch_ids.setdefault(triplet, len(branch_ids) + 1)
+                offsets.extend((branch * 3 + i) * 256 + byte for i, byte in enumerate(raw[room:]))
+            indices.append(offsets + [-1] * (4 - len(raw)))
+
+        triplets = list(branch_ids)
+        batch_limit = max(1, 2048 // (first.pixels.shape[1] + 1))
+        base = first
+        if len(triplets) > batch_limit and first.pixels.shape[1] == limit and limit > 1:
+            # Every candidate batch needs the same rebased absolute-position prefix.
+            base = self.decoder.prefill(first.pixels[:, 1:])
+        for start in range(0, len(triplets), batch_limit):
+            batch = triplets[start:start + batch_limit]
+            pixels = first.pixels.new_tensor([list(triplet) for triplet in batch]).unsqueeze(1)
+            states = self.decoder.advance(base, pixels)
+            heads.append(states.logits)
+            if len(triplets) <= batch_limit:
+                # Bound retained KV memory to one candidate batch. Reuse the chosen
+                # branch at the next character when the committed triplet matches.
+                self.branches = {(history + triplet)[-3 * limit:]: (states, i)
+                                 for i, triplet in enumerate(batch)}
+
+        logits = torch.cat(heads, dim=0) if len(heads) > 1 else heads[0]
+        logprobs = torch.nn.functional.pad(logits.float().log_softmax(-1).flatten(), (0, 1))
+        gathered = logprobs[torch.tensor(indices, device=self.device)]
+        # The reference sums up to four FP32 log probabilities as Python floats.
+        # MPS has no FP64 support. Transfer only the gathered bytes on that device.
+        if self.device.type == "mps":
+            return [sum(row) for row in gathered.tolist()]
+        return gathered.sum(dim=1, dtype=torch.float64).tolist()
+
+
 @torch.inference_mode()
 def generate_prose(pixel_model, ngram, prompt, *, max_chars=64, pixel_weight=0.25,
-                   max_candidates=32, temperature=0.0, seed=0):
+                   max_candidates=32, temperature=0.0, seed=0, backend="optimized", on_char=None):
     """Return prompt plus max_chars Unicode characters from the learned alphabet.
 
     Interpolated Witten–Bell n-grams supply up to max_candidates characters (1..128).
@@ -187,9 +266,13 @@ def generate_prose(pixel_model, ngram, prompt, *, max_chars=64, pixel_weight=0.2
     With fewer than three prompt bytes, only the n-gram contributes initially.
     Zero temperature selects the highest score; positive temperature samples
     the softmax of the mixed scores with a local seeded random generator.
+    The optimized backend caches Pixel's complete triplets and candidate branches.
+    The reference backend scores the same candidates by full forward passes.
     """
     _bounded_integer(max_chars, 0, 4096, "max_chars")
     _bounded_integer(max_candidates, 1, MAX_CANDIDATES, "max_candidates")
+    if backend not in ("reference", "optimized"):
+        raise ValueError("backend must be 'reference' or 'optimized'")
     if not 0 <= pixel_weight <= 1 or not math.isfinite(temperature) or temperature < 0:
         raise ValueError("pixel_weight must be in [0,1] and temperature must be finite and non-negative")
     if pixel_weight and pixel_model is None:
@@ -202,6 +285,17 @@ def generate_prose(pixel_model, ngram, prompt, *, max_chars=64, pixel_weight=0.2
     if pixel_weight:
         pixel_model.eval()
     try:
+        scorer = None
+        if pixel_weight and backend == "optimized":
+            from .modeling_pixel import PixelForCausalLM
+
+            # The KV path bypasses forward on the model and some of its layers.
+            # Keep instrumentation and instance-level forward replacements active.
+            if type(pixel_model) is PixelForCausalLM and not any(
+                "forward" in module.__dict__ or module._forward_pre_hooks or module._forward_hooks
+                for module in pixel_model.modules()
+            ):
+                scorer = _CachedCharScorer(pixel_model)
         for _ in range(max_chars):
             options = ngram.candidates(history, max_candidates)
             chars = [char for char, _ in options]
@@ -210,7 +304,7 @@ def generate_prose(pixel_model, ngram, prompt, *, max_chars=64, pixel_weight=0.2
             else:
                 scores = [math.log(prob) for _, prob in options]
                 if pixel_weight and len(raw) >= 3:
-                    neural = _pixel_char_logprobs(pixel_model, raw, chars)
+                    neural = scorer.scores(raw, chars) if scorer else _pixel_char_logprobs(pixel_model, raw, chars)
                     scores = [(1 - pixel_weight) * a + pixel_weight * b for a, b in zip(scores, neural)]
                     if not all(map(math.isfinite, scores)):
                         raise ValueError("Pixel returned a non-finite character score")
@@ -221,6 +315,8 @@ def generate_prose(pixel_model, ngram, prompt, *, max_chars=64, pixel_weight=0.2
                 else:
                     char = chars[scores.index(best)]
             output.append(char)
+            if on_char is not None:
+                on_char(char)
             if ngram.order:
                 history = (history + char)[-ngram.order:]
             if pixel_weight:
