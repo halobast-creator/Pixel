@@ -19,7 +19,7 @@ print(engine.complete("今日は朝から雨が降って", max_chars=3))  # い�
 
 同じ配布モデルをRTX 5060とCPUで比較しました。日本語を1件ずつ8文字補完するとCPUが速く、48画素の文脈を64件まとめたRGB生成ではGPUが速くなりました。[CUDAの起動手順と用途別の実測](docs/cuda.md)
 
-Huihui Gemma 4 E4B Q4_Kをllama.cppで動かし、日本語の自由文・原稿の一箇所訂正・同時生成を測定しました。[RTX 5060でのGGUF生成速度と全文一致率](docs/gguf-cuda.md)
+Huihui Gemma 4 E4B Q4_KをWindowsで動かせます。RTX 5060で自由回答を1件ずつ生成すると、FastChatは5問の中央値で175トークン/秒でした。[起動手順](docs/gguf-start.md)・[FastChatの実測と全文一致率](docs/gguf-fastchat.md)・[同時生成の実測](docs/gguf-cuda.md)
 
 ## 日本語の文章を入力しながら補完する
 
