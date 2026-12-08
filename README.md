@@ -4,6 +4,19 @@
 
 Pixel packs UTF-8 bytes into RGB triplets and trains a causal neural network directly on `pixel_values` tensors. No learned BPE/WordPiece vocabulary is used.
 
+## アプリからPixel推論を呼び出す
+
+Python 3.12の仮想環境で `python -m pip install .` を実行し、`pixel-infer --interactive` を起動すると、日本語の続きを1文字ずつ表示します。モデルを一度だけ読み込んで繰り返し使えます。Pythonから同じモデルを呼び出す例です。
+
+```python
+from pixel.engine import PixelEngine
+
+engine = PixelEngine()
+print(engine.complete("今日は朝から雨が降って", max_chars=3))  # いる。
+```
+
+他の言語やプロセスからは `pixel-infer` に1行1要求のJSONを渡せます。日本語の自由文、手元のPixelチェックポイント、複数入力のRGB生成に対応しています。[推論APIとワーカーの使い方](docs/inference.md)
+
 ## 日本語の文章を入力しながら補完する
 
 Python 3.12の仮想環境にインストールすると、学習済みモデル付きの文章エディターを起動できます。デスクトップ版はTkを使用します。

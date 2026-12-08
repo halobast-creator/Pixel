@@ -29,16 +29,19 @@ class PixelForCausalLM(PixelPreTrainedModel):
         self.position=nn.Embedding(config.max_position_embeddings,h)
         self.blocks=nn.ModuleList([PixelBlock(config) for _ in range(config.num_hidden_layers)]); self.norm=nn.LayerNorm(h,eps=config.layer_norm_eps)
         self.channel_heads=nn.ModuleList([nn.Linear(h,256) for _ in range(3)]); self.post_init()
-    def forward(self,pixel_values=None,labels=None,**kwargs):
-        if pixel_values is None or pixel_values.ndim!=3 or pixel_values.shape[-1]!=3: raise ValueError("pixel_values must be [B,T,3]")
-        b,t,_=pixel_values.shape
-        if t>self.config.max_position_embeddings: raise ValueError("Sequence exceeds context length")
+    def _embed_pixels(self, pixel_values, positions):
         if self.config.input_encoding == "byte_embeddings":
             channels = pixel_values.long().unbind(dim=-1)
             encoded = sum(table(channel) for table, channel in zip(self.byte_embeddings, channels))
         else:
             encoded = self.input_projection(pixel_values.float()/127.5-1)
-        x = encoded + self.position(torch.arange(t, device=pixel_values.device))[None]
+        return encoded + self.position(positions)[None]
+
+    def forward(self,pixel_values=None,labels=None,**kwargs):
+        if pixel_values is None or pixel_values.ndim!=3 or pixel_values.shape[-1]!=3: raise ValueError("pixel_values must be [B,T,3]")
+        b,t,_=pixel_values.shape
+        if t>self.config.max_position_embeddings: raise ValueError("Sequence exceeds context length")
+        x = self._embed_pixels(pixel_values, torch.arange(t, device=pixel_values.device))
         mask=torch.triu(torch.ones(t,t,device=x.device,dtype=torch.bool),diagonal=1)
         for block in self.blocks: x=block(x,mask)
         x=self.norm(x); logits=torch.stack([head(x) for head in self.channel_heads],dim=2); loss=None
@@ -47,8 +50,9 @@ class PixelForCausalLM(PixelPreTrainedModel):
             loss=F.cross_entropy(logits[:,:-1].reshape(-1,256),labels[:,1:].long().reshape(-1))
         return CausalLMOutput(loss=loss,logits=logits)
     @torch.no_grad()
-    def generate_pixels(self, pixel_values, max_new_pixels=64, temperature=0.8, top_k=40, *, greedy=False):
-        """Append complete RGB triplets to a single sequence or a batch."""
+    def generate_pixels(self, pixel_values, max_new_pixels=64, temperature=0.8, top_k=40, *, greedy=False,
+                        backend="auto"):
+        """Append RGB triplets. Auto caches float32 CPU inference on the standard unhooked model."""
         self.eval()
         out = pixel_values.unsqueeze(0) if pixel_values.ndim == 2 else pixel_values
         if out.ndim != 3 or out.shape[-1] != 3:
@@ -57,9 +61,25 @@ class PixelForCausalLM(PixelPreTrainedModel):
             raise ValueError("max_new_pixels must be non-negative")
         if max_new_pixels and out.shape[1] == 0:
             raise ValueError("Generation requires at least one complete RGB pixel")
+        if backend not in ("auto", "optimized", "reference"):
+            raise ValueError("backend must be auto, optimized, or reference")
+        decoder = None
+        state = None
+        auto_cache = (
+            backend == "auto" and out.device.type == "cpu" and self.position.weight.dtype == torch.float32
+            and getattr(self.forward, "__func__", None) is PixelForCausalLM.forward
+            and not any(module._forward_pre_hooks or module._forward_hooks for module in self.modules())
+        )
+        if backend == "optimized" or auto_cache:
+            from .inference_cache import PixelDecoder
+            decoder = PixelDecoder(self)
         for _ in range(max_new_pixels):
-            context = out[:, -self.config.max_position_embeddings:]
-            scores = self(pixel_values=context).logits[:, -1]
+            if decoder is None:
+                context = out[:, -self.config.max_position_embeddings:]
+                scores = self(pixel_values=context).logits[:, -1]
+            else:
+                state = decoder.prefill(out) if state is None else decoder.advance(state, out[:, -1:])
+                scores = state.logits
             if greedy:
                 nxt = scores.argmax(dim=-1)
             else:
@@ -75,7 +95,7 @@ class PixelForCausalLM(PixelPreTrainedModel):
         return out
 
     @torch.no_grad()
-    def generate_text(self, prompt, max_new_pixels=64, temperature=0.8, top_k=40, *, greedy=False):
+    def generate_text(self, prompt, max_new_pixels=64, temperature=0.8, top_k=40, *, greedy=False, backend="auto"):
         """Continue a UTF-8 prompt by 3 * max_new_pixels bytes, replacing invalid output on decode.
 
         Positive-length generation needs at least three input bytes because the model
@@ -97,10 +117,10 @@ class PixelForCausalLM(PixelPreTrainedModel):
         if remaining:
             # Channels are independent given the preceding pixels. Complete this
             # triplet from the model and keep its already observed channels.
-            context = self.generate_pixels(context, 1, temperature, top_k, greedy=greedy)
+            context = self.generate_pixels(context, 1, temperature, top_k, greedy=greedy, backend=backend)
             context[0, -1, :len(remaining)] = context.new_tensor(list(remaining))
 
-        out = self.generate_pixels(context, max_new_pixels, temperature, top_k, greedy=greedy)
+        out = self.generate_pixels(context, max_new_pixels, temperature, top_k, greedy=greedy, backend=backend)
         offset = len(raw) - start
         new_bytes = out[0].reshape(-1)[offset:offset + 3 * max_new_pixels]
         return prompt + bytes(new_bytes.tolist()).decode("utf-8", errors="replace")

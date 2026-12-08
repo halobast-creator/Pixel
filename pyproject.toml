@@ -3,7 +3,7 @@ requires=["setuptools>=77.0.3","wheel"]
 build-backend="setuptools.build_meta"
 [project]
 name="pixel-tf"
-version="0.3.0+draft.1"
+version="0.4.0"
 description="Tokenizer-free RGB pixel language modeling"
 readme="README.md"
 license="MIT"
@@ -14,6 +14,7 @@ dependencies=["torch>=2.1","transformers>=4.40","safetensors>=0.4"]
 pixel-suggest = "pixel.suggest:main"
 pixel-complete = "pixel.complete:main"
 pixel-editor = "pixel.editor:main"
+pixel-infer = "pixel.engine:main"
 [project.optional-dependencies]
 train=["accelerate>=0.29"]
 dev=["pytest>=8"]
