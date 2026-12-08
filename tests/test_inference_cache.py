@@ -86,3 +86,17 @@ def test_decoder_rejects_invalid_state_transitions():
         decoder.advance(state, torch.zeros(3, 1, 3))
     with pytest.raises(IndexError, match="branch"):
         state.select(2)
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA backend")
+@pytest.mark.parametrize("encoding", ["linear", "byte_embeddings"])
+def test_cuda_packed_heads_and_embeddings(encoding):
+    model = tiny_model(encoding).cuda()
+    prefix = torch.arange(27, dtype=torch.uint8, device="cuda").reshape(3, 3, 3)
+    step = prefix[:, :1]
+    packed = PixelDecoder(model)
+    original = PixelDecoder(model, pack_cuda_channels=False)
+    a, b = packed.prefill(prefix), original.prefill(prefix)
+    for _ in range(3):
+        torch.testing.assert_close(a.logits, b.logits, rtol=1e-5, atol=2e-6)
+        a, b = packed.advance(a, step), original.advance(b, step)

@@ -36,7 +36,7 @@ UTF-8ファイルに複数行の要求を保存して標準入力へリダイレ
 
 ## 自分のモデルを使う
 
-`pixel-infer --model PATH` は、`save_pretrained()` で保存したPixelチェックポイントまたはPixel自由文バンドルを開きます。チェックポイント単体は `text`・`text_batch`・`pixels` に対応し、`prose` は文字モデルを同梱したバンドルで使えます。既定はCPUの2スレッドです。CUDA対応のPyTorch環境では `--device cuda` を指定できます。ここでの性能・配布動作の検証環境はCPUです。
+`pixel-infer --model PATH` は、`save_pretrained()` で保存したPixelチェックポイントまたはPixel自由文バンドルを開きます。チェックポイント単体は `text`・`text_batch`・`pixels` に対応し、`prose` は文字モデルを同梱したバンドルで使えます。既定はCPUの2スレッドです。CUDA対応のPyTorch環境では `--device cuda` を指定できます。[RTX 5060での測定と再現手順](cuda.md)
 
 ```python
 from pixel.engine import PixelEngine

@@ -26,16 +26,36 @@ class PixelDecoderState:
 class PixelDecoder:
     """Evaluate a fixed eval-mode Pixel model. Keep states with the same model and weights."""
 
-    def __init__(self, model):
+    @torch.inference_mode()
+    def __init__(self, model, *, pack_cuda_channels=True):
         if model.training:
             raise ValueError("PixelDecoder requires model.eval()")
         self.model = model
         self.limit = model.config.max_position_embeddings
+        self._positions = None
+        self._heads = None
+        self._embeddings = None
+        device = model.position.weight.device
+        if pack_cuda_channels and device.type == "cuda":
+            self._positions = torch.arange(self.limit, device=device)
+            # The three independent byte classifiers use the same hidden state.
+            heads = model.channel_heads
+            self._heads = (torch.cat([h.weight for h in heads]), torch.cat([h.bias for h in heads]))
+            if model.config.input_encoding == "byte_embeddings":
+                table = torch.cat([embedding.weight for embedding in model.byte_embeddings])
+                offsets = torch.arange(3, device=device) * 256
+                self._embeddings = table, offsets
 
     def _run(self, pixels, *, past=(), offset=0):
         batch, length, _ = pixels.shape
-        positions = torch.arange(offset, offset + length, device=pixels.device)
-        hidden = self.model._embed_pixels(pixels, positions)
+        positions = (self._positions[offset:offset + length] if self._positions is not None
+                     else torch.arange(offset, offset + length, device=pixels.device))
+        if self._embeddings is None:
+            hidden = self.model._embed_pixels(pixels, positions)
+        else:
+            table, offsets = self._embeddings
+            channels = F.embedding(pixels.long() + offsets, table)
+            hidden = channels.sum(dim=-2) + self.model.position(positions)[None]
         layers = []
         for i, block in enumerate(self.model.blocks):
             attn = block.attn
@@ -56,7 +76,10 @@ class PixelDecoder:
 
     def _state(self, history, last_hidden, layers):
         last_hidden = self.model.norm(last_hidden)
-        scores = torch.stack([head(last_hidden) for head in self.model.channel_heads], dim=1)
+        if self._heads is None:
+            scores = torch.stack([head(last_hidden) for head in self.model.channel_heads], dim=1)
+        else:
+            scores = F.linear(last_hidden, *self._heads).reshape(-1, 3, 256)
         return PixelDecoderState(history, layers, scores)
 
     @torch.inference_mode()
