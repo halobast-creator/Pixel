@@ -78,6 +78,23 @@ b13077の公式サンプルをもとに、このドラフトの上位候補を�
 
 設問ごとに1回ずつ測定し、生成内容の品質は採点していません。公開ベンチで温度を指定するには `--server-args` の前に `--temperature 0.7` を加えます。b13077で確率的な候補を使う場合は、通常のQATドラフトを `--draft-model` に指定し、`--server-args` に `--spec-type draft-mtp --spec-draft-n-max 3 --spec-draft-sampling probabilistic --spec-draft-p-min 0` を渡します。[計時値と比較条件](measurements/gguf-fastchat.json)
 
+### KVキャッシュと短いn-gram照合
+
+同じHuihui Q4_K本体で、FastChatのKVキャッシュ精度とn-gram照合長を変えました。既存の自由回答5問は各256トークン、並列数1、温度0です。表の採択数は5問の合計で、n-gramとMTPの両方を含みます。
+
+| 条件 | デコード中央値 tok/s | 採択トークン数 |
+| --- | ---: | ---: |
+| F16キャッシュ、既定の8トークン照合 | 174.16 | 578 |
+| 本体のKとVをQ8_0 | 104.68 | 17 |
+| 本体のKとVをQ4_0 | 105.26 | 9 |
+| F16キャッシュ、4トークン照合、提案長2〜8 | 181.24 | 594 |
+
+本体と助手の両方のKとVにQ8_0を指定した追試は105.91 tok/sでした。4トークン照合は、同じ5問を新しいプロセスで再測定して180.94 tok/sでした。
+
+設定選びに使っていない日本語6問を用意し、既定、4トークン照合、4トークン照合、既定の順に同じGPUで測定しました。既定のデコード中央値は170.13と170.24 tok/s、4トークン照合は171.47と171.30 tok/sでした。送受信込みの合計速度は既定が167.71と166.50 tok/s、4トークン照合が166.61と166.65 tok/sで、改善の方向が揃いませんでした。設定間で生成文が全文一致した例は0/6、同じ設定の再測定では各6/6です。4トークン照合は別の短答6問すべてで期待値と一致しました。自由回答の内容品質は未採点です。[設問ごとの計時・設定・生成文のハッシュ](measurements/gguf-cache-and-lookup.json)
+
+温度0.7で5問を生成した際は、既定の語彙クラスタ付き助手で169.11 tok/s、全語彙を扱う助手でGPU内の確率検証を許可すると159.45 tok/s、同じ助手で確率検証を無効にすると165.61 tok/sでした。別の64トークン生成で計算グラフを記録し、確率検証を許可した場合だけドラフト分布の出力 `mtp_chain_q`（F32、40×2）が現れることを確認しました。[固定版のドラフト分布生成](https://github.com/omgitsbase/llama.cpp/blob/e70817ac1a59a649f0cb2f0239708832da4aac9c/src/models/gemma4-assistant.cpp#L441-L449)
+
 ## FastChatの再測定
 
 下のPowerShellはリポジトリのルートから実行します。サーバーは空いているローカルポートで起動し、測定後に終了します。モデルのフォルダー構成は起動スクリプトと共通です。[モデルの準備](qat-centroids.md)
@@ -105,3 +122,11 @@ try {
 ```
 
 結果JSONの `runs[0].median_normalized_decode_tps` が設問ごとのデコード速度の中央値です。`tokens_per_wall_second` は全要求の生成トークン数を送受信も含む経過時間で割った値です。
+
+上のコマンドで `--spec-ngram-mod-n-match 4 --spec-ngram-mod-n-min 2 --spec-ngram-mod-n-max 8` を指定すると、4トークン照合を試せます。Q8_0のKVを本体・助手の両方に指定する場合は、`--server-args` の後に `-ctk q8_0 -ctv q8_0 -ctkd q8_0 -ctvd q8_0` を追加します。新規6問で比較する際は、次のコードで `$promptsFile` を作り、試行ごとに別の `--output` を指定します。
+
+```powershell
+$heldOut = (Get-Content docs/measurements/gguf-cache-and-lookup.json -Raw -Encoding UTF8 | ConvertFrom-Json).fresh_prompts
+$promptsFile = New-TemporaryFile
+1..6 | ForEach-Object { $heldOut."holdout-$_" } | ConvertTo-Json | Set-Content -Encoding UTF8 $promptsFile
+```

@@ -54,6 +54,8 @@ TUNING_FLAGS = {
     "-ngld", "--spec-draft-ngl", "--gpu-layers-draft", "--n-gpu-layers-draft",
     "--reasoning", "--reasoning-budget", "--cache-ram", "--no-ui",
     "--flash-attn", "-fa", "--cache-type-k", "--cache-type-v", "-ctk", "-ctv",
+    "--spec-draft-type-k", "--spec-draft-type-v", "--cache-type-k-draft", "--cache-type-v-draft",
+    "-ctkd", "-ctvd",
     "--batch-size", "--ubatch-size", "-b", "-ub", "--threads", "-t", "--threads-batch",
     "--fit", "--fit-target", "--no-mmap", "--mmap", "--no-warmup", "--no-kv-offload",
     "--n-cpu-moe", "--cpu-moe", "--no-context-shift", "--cont-batching", "--no-cont-batching",

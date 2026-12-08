@@ -145,7 +145,8 @@ def test_native_chat_and_local_draft_model(child_and_args, tmp_path, monkeypatch
     prompts.write_text(json.dumps(["こんにちは", *extra_prompts], ensure_ascii=False), encoding="utf-8")
     flags = ["--spec-type", "ngram-mod", "--spec-ngram-mod-n-match", "8", "--spec-ngram-mod-n-min", "4",
              "--spec-ngram-mod-n-max", "48", "--no-ui", "--cache-ram", "0", "-bs", "--reasoning", "off",
-             "--reasoning-budget", "-1", draft_layers_flag, "999", "--spec-draft-sampling"]
+             "--reasoning-budget", "-1", draft_layers_flag, "999", "--spec-draft-sampling", "probabilistic",
+             "-ctk", "q8_0", "-ctv", "q8_0", "-ctkd", "q8_0", "--cache-type-v-draft", "q8_0"]
     args.temperature = 0.0 if temperature is None else temperature
     temperature_args = [] if temperature is None else ["--temperature", str(temperature)]
     monkeypatch.setattr(sys, "argv", ["bench", "--server", str(args.server), "--model", str(args.model),

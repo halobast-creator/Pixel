@@ -1,0 +1,1804 @@
+{
+  "runtime": "llmash v0.6.2a CUDA 13 build 789, e70817ac1a59a649f0cb2f0239708832da4aac9c; Windows, RTX 5060 8 GB",
+  "target": "Huihui-gemma-4-E4B-it-qat-q4_0-unquantized-abliterated-Q4_K.gguf",
+  "draft_files": {
+    "Q4_0": "qat-mtp-gemma-4-E4B-it-Q4_0-centroids.gguf",
+    "Q8_0": "qat-mtp-gemma-4-E4B-it-Q8_0-centroids.gguf"
+  },
+  "common": {
+    "endpoint": "/v1/chat/completions",
+    "slots": 1,
+    "ctx_size": 4096,
+    "seed": 42,
+    "cache_prompt": false,
+    "gpu_layers": 999,
+    "draft_gpu_layers": 999,
+    "flash_attention": "on",
+    "backend_sampling": true,
+    "reasoning": "off",
+    "reasoning_budget": -1,
+    "batch": 256,
+    "ubatch": 64,
+    "spec_type": "ngram-mod,draft-mtp",
+    "max_mtp_depth": 2
+  },
+  "prompt_reference": "gguf-cuda.json#prompts",
+  "fresh_prompts": {
+    "holdout-1": "冬に部屋の窓の内側へ水滴がつく理由を、中学生に伝わる例を添えて説明してください。",
+    "holdout-2": "初めて地域の読書会を開く人に、参加者が発言しやすくなる進行の工夫を具体的に説明してください。",
+    "holdout-3": "古い駅の忘れ物箱に、明日の日付のはがきが入っていました。この場面から短い物語を書いてください。",
+    "holdout-4": "雨が降ったあと、土の上の水たまりが場所によって違う速さで消える理由を説明してください。",
+    "holdout-5": "限られたスペースの台所で二人が夕食を作ります。ぶつからずに動くための段取りを具体的に提案してください。",
+    "holdout-6": "楽譜を読めない子どもに、手拍子だけを使ってリズムの違いを教える方法を説明してください。"
+  },
+  "protocol": {
+    "rates": "Per-prompt decode = 1000 * (predicted_n - 1) / predicted_ms. The run median weights prompts equally. Counts refer to native server timings.",
+    "wall": "Generated tokens / elapsed seconds across all sequential measured requests, excluding warm-up. The gpu_lab run instead sums its individual round windows.",
+    "warmup": "One unmeasured warm-up per server. The public CLI requests 8 tokens; gpu_lab requests 24.",
+    "equality": "Exact UTF-8 assistant content, including whitespace. SHA-256 is applied without normalization. Free-answer quality was not graded.",
+    "settings": "KV arguments are shown as [K,V]; null means the CLI did not explicitly set the respective option. A null request cap was not stored by the legacy recorder.",
+    "environment": "The public benchmark JSON omits environment variables. The following profiles describe the launch procedure. An omitted inherited variable in gpu_lab is unknown.",
+    "draft_counts": "The native counters cover the combined lookup and MTP proposal; they do not separate the two methods.",
+    "by_prompt_columns": [
+      "generated_tokens",
+      "native_predicted_ms",
+      "normalized_decode_tok_s",
+      "proposed",
+      "accepted",
+      "output_sha256"
+    ]
+  },
+  "launch_environment": {
+    "default": {
+      "LLAMA_DRAFT_CENTROIDS": "1",
+      "LLAMA_NO_SPEC_SAMPLING": "unset",
+      "GGML_CUDA_FA_FORCE": "unset"
+    },
+    "vector": {
+      "LLAMA_DRAFT_CENTROIDS": "1",
+      "LLAMA_NO_SPEC_SAMPLING": "unset",
+      "GGML_CUDA_FA_FORCE": "vec"
+    },
+    "dense": {
+      "LLAMA_DRAFT_CENTROIDS": "0",
+      "LLAMA_NO_SPEC_SAMPLING": "unset",
+      "GGML_CUDA_FA_FORCE": "unset"
+    },
+    "dense-point": {
+      "LLAMA_DRAFT_CENTROIDS": "0",
+      "LLAMA_NO_SPEC_SAMPLING": "1",
+      "GGML_CUDA_FA_FORCE": "unset"
+    },
+    "gpu-lab-centroids": {
+      "LLAMA_DRAFT_CENTROIDS": "1"
+    }
+  },
+  "runs": {
+    "single-dense-point": {
+      "settings": {
+        "draft": "Q4_0",
+        "temperature": 0.7,
+        "lookup_match_min_max": [
+          8,
+          4,
+          48
+        ],
+        "target_kv_args": [
+          null,
+          null
+        ],
+        "draft_kv_args": [
+          null,
+          null
+        ],
+        "environment": "dense-point",
+        "request_cap": 256
+      },
+      "requests": 5,
+      "generated_tokens": 1280,
+      "median_decode_tok_s": 165.606,
+      "wall_s": 7.967525,
+      "wall_tok_s": 160.652,
+      "proposed": 1658,
+      "accepted": 563,
+      "by_prompt": {
+        "free-4": [
+          256,
+          1542.915,
+          165.272,
+          286,
+          112,
+          "1fc4adb3cd3fcf3c4033db4dbcacfd86bd334c0f7a574a08fc1fcedfc8d7dfe7"
+        ],
+        "free-5": [
+          256,
+          1529.568,
+          166.714,
+          284,
+          113,
+          "230d08d0d9b3bb5b09b7aa89719854c9950fd18776abcecb9518a1766e6735e0"
+        ],
+        "free-6": [
+          256,
+          1534.387,
+          166.19,
+          368,
+          118,
+          "0356d0c34ecb31f99dfc9c4858914032c6a43a2904e2ba08fc613b6d2df0e425"
+        ],
+        "free-7": [
+          256,
+          1611.135,
+          158.274,
+          388,
+          107,
+          "a0d1cccd43c1b25cfc33f3c816744fa2d4fba704ad21d0bc2046b2d6c2e1fa97"
+        ],
+        "free-8": [
+          256,
+          1539.799,
+          165.606,
+          332,
+          113,
+          "fd391b09bf523ed6768e7e0f181bf9dfe550e78ebeb37dda0d9baf17cd29b9be"
+        ]
+      },
+      "reference": "single-sparse-temp",
+      "exact_outputs": 0
+    },
+    "single-dense-prob": {
+      "settings": {
+        "draft": "Q4_0",
+        "temperature": 0.7,
+        "lookup_match_min_max": [
+          8,
+          4,
+          48
+        ],
+        "target_kv_args": [
+          null,
+          null
+        ],
+        "draft_kv_args": [
+          null,
+          null
+        ],
+        "environment": "dense",
+        "request_cap": 256
+      },
+      "requests": 5,
+      "generated_tokens": 1280,
+      "median_decode_tok_s": 159.445,
+      "wall_s": 8.34682,
+      "wall_tok_s": 153.352,
+      "proposed": 1694,
+      "accepted": 539,
+      "by_prompt": {
+        "free-4": [
+          256,
+          1599.295,
+          159.445,
+          292,
+          111,
+          "49ea12aac9829e9a116a69d48075da835f33f3785fab164f13569352146c4c04"
+        ],
+        "free-5": [
+          256,
+          1541.188,
+          165.457,
+          284,
+          114,
+          "95d58bb083e32ac05b36f0abf753f31de4749ba1b362adf58a8b0646cbc52361"
+        ],
+        "free-6": [
+          256,
+          1869.754,
+          136.382,
+          404,
+          91,
+          "7e35fc20a85d5e096af589813b68ab3143e581eafd71e6950c23accd1ca8964c"
+        ],
+        "free-7": [
+          256,
+          1608.522,
+          158.531,
+          384,
+          109,
+          "c207f8b60a78f0370620bffa963dce09556297d13a94df8cd164fd2382bc8ffd"
+        ],
+        "free-8": [
+          256,
+          1545.789,
+          164.964,
+          330,
+          114,
+          "6309e045867594aacd5aaf2ac46c994517d41932994d9d178ad9be4991f53de4"
+        ]
+      },
+      "reference": "single-sparse-temp",
+      "exact_outputs": 0
+    },
+    "single-kv-f16": {
+      "settings": {
+        "draft": "Q4_0",
+        "temperature": 0.0,
+        "lookup_match_min_max": [
+          8,
+          4,
+          48
+        ],
+        "target_kv_args": [
+          "f16",
+          "f16"
+        ],
+        "draft_kv_args": [
+          null,
+          null
+        ],
+        "environment": "default",
+        "request_cap": 256
+      },
+      "requests": 5,
+      "generated_tokens": 1280,
+      "median_decode_tok_s": 174.157,
+      "wall_s": 7.492297,
+      "wall_tok_s": 170.842,
+      "proposed": 1605,
+      "accepted": 578,
+      "by_prompt": {
+        "free-4": [
+          256,
+          1464.196,
+          174.157,
+          299,
+          118,
+          "3666cec97de060ea0af1d2ae93fb90b4174ec93b11e2a0906a30ca2578e360d5"
+        ],
+        "free-5": [
+          256,
+          1495.646,
+          170.495,
+          292,
+          109,
+          "a926caa77fac40765934cd08895751d25c48acfc551a64251f921fcaded32a90"
+        ],
+        "free-6": [
+          256,
+          1466.623,
+          173.869,
+          364,
+          120,
+          "62c4ae096c9f4d129187eff15690e38201c4ff7d47bfcb19139538deac8cb71c"
+        ],
+        "free-7": [
+          256,
+          1428.947,
+          178.453,
+          322,
+          117,
+          "703ca6fffdadeb7f2189b5dd1e4b7a57e29b2a91d4c6d15ad7a68edfa84e874b"
+        ],
+        "free-8": [
+          256,
+          1455.394,
+          175.21,
+          328,
+          114,
+          "988ea12553ff29f3628a29386e5fd9867da89211191ed41a666c390236b96540"
+        ]
+      },
+      "reference": "single-kv-f16",
+      "exact_outputs": 5
+    },
+    "single-kv-q4_0": {
+      "settings": {
+        "draft": "Q4_0",
+        "temperature": 0.0,
+        "lookup_match_min_max": [
+          8,
+          4,
+          48
+        ],
+        "target_kv_args": [
+          "q4_0",
+          "q4_0"
+        ],
+        "draft_kv_args": [
+          null,
+          null
+        ],
+        "environment": "default",
+        "request_cap": 256
+      },
+      "requests": 5,
+      "generated_tokens": 1280,
+      "median_decode_tok_s": 105.262,
+      "wall_s": 12.36597,
+      "wall_tok_s": 103.51,
+      "proposed": 664,
+      "accepted": 9,
+      "by_prompt": {
+        "free-4": [
+          256,
+          2457.391,
+          103.769,
+          96,
+          0,
+          "f098130efdbb4eacbfaafcf930bbf59bba2cc4c0e70d2625096aededb5741a5b"
+        ],
+        "free-5": [
+          256,
+          2422.53,
+          105.262,
+          96,
+          0,
+          "90b2d70899daf9bdc7e1617e06dd03c9a1ceafcb162c5ff742186c424a08a5c5"
+        ],
+        "free-6": [
+          256,
+          2472.259,
+          103.145,
+          188,
+          2,
+          "97aff2ffad86160d481c883749fbcb4fe3323c155f92e86f16b4a5ab8314634e"
+        ],
+        "free-7": [
+          256,
+          2407.322,
+          105.927,
+          142,
+          4,
+          "50bae625b5c98b5250127a5c39b23d4d57ae771b0fd325245f2158ea48eaa073"
+        ],
+        "free-8": [
+          256,
+          2419.446,
+          105.396,
+          142,
+          3,
+          "8fdb8c80f67ac06e4dbd988aa6178b70891640e5a92b3608d2e08623c3dc3135"
+        ]
+      },
+      "reference": "single-kv-f16",
+      "exact_outputs": 0
+    },
+    "single-kv-q8-matched": {
+      "settings": {
+        "draft": "Q4_0",
+        "temperature": 0,
+        "lookup_match_min_max": [
+          8,
+          4,
+          48
+        ],
+        "target_kv_args": [
+          "q8_0",
+          "q8_0"
+        ],
+        "draft_kv_args": [
+          "q8_0",
+          "q8_0"
+        ],
+        "environment": "gpu-lab-centroids",
+        "request_cap": null
+      },
+      "requests": 5,
+      "generated_tokens": 1280,
+      "median_decode_tok_s": 105.526,
+      "wall_s": 12.401551,
+      "wall_tok_s": 103.213,
+      "proposed": 717,
+      "accepted": 17,
+      "by_prompt": {
+        "free-4": [
+          256,
+          2446.677,
+          104.223,
+          149,
+          6,
+          "70f06f071efd0a9b10289d807d3b8a7e853c309847d51ff325f0a53a00374af8"
+        ],
+        "free-5": [
+          256,
+          2405.711,
+          105.998,
+          96,
+          2,
+          "b53172784cd3da0af1ddb3b6a68267c455da70cf0c1bd532f6fe0d046c4d0b67"
+        ],
+        "free-6": [
+          256,
+          2461.385,
+          103.6,
+          188,
+          3,
+          "65ac9f462d8d339c77a7622e7904afbde6a931d9f9e1f27f82db5d360072c94b"
+        ],
+        "free-7": [
+          256,
+          2412.606,
+          105.695,
+          142,
+          3,
+          "0479ab4f1df5879d8a9f0edc3e8de115ac57eb79a8da234896ca943271d16676"
+        ],
+        "free-8": [
+          256,
+          2416.458,
+          105.526,
+          142,
+          3,
+          "33850732a433a57b81907946ca02ec914148053071ada94d8dffc4b53bce42ff"
+        ]
+      },
+      "reference": "single-kv-f16",
+      "exact_outputs": 0
+    },
+    "single-kv-q8-matched-cli": {
+      "settings": {
+        "draft": "Q4_0",
+        "temperature": 0.0,
+        "lookup_match_min_max": [
+          8,
+          4,
+          48
+        ],
+        "target_kv_args": [
+          "q8_0",
+          "q8_0"
+        ],
+        "draft_kv_args": [
+          "q8_0",
+          "q8_0"
+        ],
+        "environment": "default",
+        "request_cap": 256
+      },
+      "requests": 5,
+      "generated_tokens": 1280,
+      "median_decode_tok_s": 105.905,
+      "wall_s": 12.299282,
+      "wall_tok_s": 104.071,
+      "proposed": 717,
+      "accepted": 17,
+      "by_prompt": {
+        "free-4": [
+          256,
+          2437.913,
+          104.598,
+          149,
+          6,
+          "70f06f071efd0a9b10289d807d3b8a7e853c309847d51ff325f0a53a00374af8"
+        ],
+        "free-5": [
+          256,
+          2395.837,
+          106.435,
+          96,
+          2,
+          "b53172784cd3da0af1ddb3b6a68267c455da70cf0c1bd532f6fe0d046c4d0b67"
+        ],
+        "free-6": [
+          256,
+          2450.854,
+          104.045,
+          188,
+          3,
+          "65ac9f462d8d339c77a7622e7904afbde6a931d9f9e1f27f82db5d360072c94b"
+        ],
+        "free-7": [
+          256,
+          2404.926,
+          106.032,
+          142,
+          3,
+          "0479ab4f1df5879d8a9f0edc3e8de115ac57eb79a8da234896ca943271d16676"
+        ],
+        "free-8": [
+          256,
+          2407.808,
+          105.905,
+          142,
+          3,
+          "33850732a433a57b81907946ca02ec914148053071ada94d8dffc4b53bce42ff"
+        ]
+      },
+      "reference": "single-kv-f16",
+      "exact_outputs": 0
+    },
+    "single-kv-q8_0": {
+      "settings": {
+        "draft": "Q4_0",
+        "temperature": 0.0,
+        "lookup_match_min_max": [
+          8,
+          4,
+          48
+        ],
+        "target_kv_args": [
+          "q8_0",
+          "q8_0"
+        ],
+        "draft_kv_args": [
+          null,
+          null
+        ],
+        "environment": "default",
+        "request_cap": 256
+      },
+      "requests": 5,
+      "generated_tokens": 1280,
+      "median_decode_tok_s": 104.679,
+      "wall_s": 12.481297,
+      "wall_tok_s": 102.553,
+      "proposed": 717,
+      "accepted": 17,
+      "by_prompt": {
+        "free-4": [
+          256,
+          2454.01,
+          103.912,
+          149,
+          6,
+          "70f06f071efd0a9b10289d807d3b8a7e853c309847d51ff325f0a53a00374af8"
+        ],
+        "free-5": [
+          256,
+          2402.229,
+          106.151,
+          96,
+          2,
+          "b53172784cd3da0af1ddb3b6a68267c455da70cf0c1bd532f6fe0d046c4d0b67"
+        ],
+        "free-6": [
+          256,
+          2522.13,
+          101.105,
+          188,
+          3,
+          "65ac9f462d8d339c77a7622e7904afbde6a931d9f9e1f27f82db5d360072c94b"
+        ],
+        "free-7": [
+          256,
+          2436.015,
+          104.679,
+          142,
+          3,
+          "0479ab4f1df5879d8a9f0edc3e8de115ac57eb79a8da234896ca943271d16676"
+        ],
+        "free-8": [
+          256,
+          2423.16,
+          105.234,
+          142,
+          3,
+          "33850732a433a57b81907946ca02ec914148053071ada94d8dffc4b53bce42ff"
+        ]
+      },
+      "reference": "single-kv-f16",
+      "exact_outputs": 0
+    },
+    "single-ngram-2": {
+      "settings": {
+        "draft": "Q4_0",
+        "temperature": 0.0,
+        "lookup_match_min_max": [
+          2,
+          2,
+          4
+        ],
+        "target_kv_args": [
+          null,
+          null
+        ],
+        "draft_kv_args": [
+          null,
+          null
+        ],
+        "environment": "default",
+        "request_cap": 256
+      },
+      "requests": 5,
+      "generated_tokens": 1280,
+      "median_decode_tok_s": 164.917,
+      "wall_s": 7.910911,
+      "wall_tok_s": 161.802,
+      "proposed": 1613,
+      "accepted": 555,
+      "by_prompt": {
+        "free-4": [
+          256,
+          1546.229,
+          164.917,
+          316,
+          116,
+          "5688470814e701973c2b55acf77b8a9bcee8950b993e65f4c132196e8ab538f8"
+        ],
+        "free-5": [
+          256,
+          1603.887,
+          158.989,
+          333,
+          106,
+          "3c19dcf495d735c34fd14c2b8f1e9baada3b6d630d794f4e9e3624282e851bca"
+        ],
+        "free-6": [
+          256,
+          1500.096,
+          169.989,
+          318,
+          115,
+          "d81123cb21111be5425673ca3f602f731aff7934d5165a771f8f68652e6f32f6"
+        ],
+        "free-7": [
+          256,
+          1569.28,
+          162.495,
+          334,
+          110,
+          "3567d15e22612d3f925e1756765d1d91ad3ba842c8fa9197274be63f8efb1650"
+        ],
+        "free-8": [
+          256,
+          1532.153,
+          166.432,
+          312,
+          108,
+          "73e57953583032ba01d15a56b5410fff3390e1099fbb648f061a4819a2702e7f"
+        ]
+      },
+      "reference": "single-kv-f16",
+      "exact_outputs": 0
+    },
+    "single-ngram-3": {
+      "settings": {
+        "draft": "Q4_0",
+        "temperature": 0.0,
+        "lookup_match_min_max": [
+          3,
+          2,
+          6
+        ],
+        "target_kv_args": [
+          null,
+          null
+        ],
+        "draft_kv_args": [
+          null,
+          null
+        ],
+        "environment": "default",
+        "request_cap": 256
+      },
+      "requests": 5,
+      "generated_tokens": 1280,
+      "median_decode_tok_s": 175.242,
+      "wall_s": 7.513243,
+      "wall_tok_s": 170.366,
+      "proposed": 1552,
+      "accepted": 590,
+      "by_prompt": {
+        "free-4": [
+          256,
+          1493.268,
+          170.766,
+          308,
+          120,
+          "cb39739171449466d59765df86d25969bd3a4f98e08c74d483ab9d993da9f3fb"
+        ],
+        "free-5": [
+          256,
+          1525.632,
+          167.144,
+          326,
+          112,
+          "c67fc7f469bccacce8fc43beb59171cd3c42653ff5e955805bbf77ad6cf93181"
+        ],
+        "free-6": [
+          256,
+          1401.398,
+          181.961,
+          296,
+          122,
+          "9ec08932147383f314a15e0c2da07ad9ccc84c8bbaf7e82a0a16cbb9e445054f"
+        ],
+        "free-7": [
+          256,
+          1455.13,
+          175.242,
+          320,
+          120,
+          "b5fe9f1f888c85b6554f73e7740f928c9cc38713ceaab26bcdf2850e2bbc27d6"
+        ],
+        "free-8": [
+          256,
+          1453.63,
+          175.423,
+          302,
+          116,
+          "f3b99519c9c47c05b30ca3ef77ba673b1a076e4c913b01f3bf04f7b415d22865"
+        ]
+      },
+      "reference": "single-kv-f16",
+      "exact_outputs": 0
+    },
+    "single-ngram-4": {
+      "settings": {
+        "draft": "Q4_0",
+        "temperature": 0.0,
+        "lookup_match_min_max": [
+          4,
+          2,
+          8
+        ],
+        "target_kv_args": [
+          null,
+          null
+        ],
+        "draft_kv_args": [
+          null,
+          null
+        ],
+        "environment": "default",
+        "request_cap": 256
+      },
+      "requests": 5,
+      "generated_tokens": 1280,
+      "median_decode_tok_s": 181.239,
+      "wall_s": 7.344695,
+      "wall_tok_s": 174.275,
+      "proposed": 1470,
+      "accepted": 594,
+      "by_prompt": {
+        "free-4": [
+          256,
+          1480.014,
+          172.296,
+          310,
+          120,
+          "f19a25e6368541ccc4e179789cdd408a1938d49ec8fcc761e92d544bddcecfdc"
+        ],
+        "free-5": [
+          256,
+          1496.289,
+          170.422,
+          296,
+          111,
+          "ce05b220e94243cdcd43cd9e1e4ca2ba7301710f459da0bface816248181ae21"
+        ],
+        "free-6": [
+          256,
+          1391.348,
+          183.275,
+          288,
+          121,
+          "9ec08932147383f314a15e0c2da07ad9ccc84c8bbaf7e82a0a16cbb9e445054f"
+        ],
+        "free-7": [
+          256,
+          1380.513,
+          184.714,
+          280,
+          122,
+          "02f2d84b986f0e5d072fbab96562312df6eb608513f8eafb4a9de1b491a73806"
+        ],
+        "free-8": [
+          256,
+          1406.98,
+          181.239,
+          296,
+          120,
+          "06a91c7eac3c9df53d72a7c8807ba3703c49f5ee7400ec97cf9e9559a79e4001"
+        ]
+      },
+      "reference": "single-kv-f16",
+      "exact_outputs": 0
+    },
+    "single-q4-n4-repeat": {
+      "settings": {
+        "draft": "Q4_0",
+        "temperature": 0.0,
+        "lookup_match_min_max": [
+          4,
+          2,
+          8
+        ],
+        "target_kv_args": [
+          null,
+          null
+        ],
+        "draft_kv_args": [
+          null,
+          null
+        ],
+        "environment": "default",
+        "request_cap": 256
+      },
+      "requests": 5,
+      "generated_tokens": 1280,
+      "median_decode_tok_s": 180.943,
+      "wall_s": 7.352034,
+      "wall_tok_s": 174.101,
+      "proposed": 1470,
+      "accepted": 594,
+      "by_prompt": {
+        "free-4": [
+          256,
+          1483.717,
+          171.866,
+          310,
+          120,
+          "f19a25e6368541ccc4e179789cdd408a1938d49ec8fcc761e92d544bddcecfdc"
+        ],
+        "free-5": [
+          256,
+          1482.485,
+          172.008,
+          296,
+          111,
+          "ce05b220e94243cdcd43cd9e1e4ca2ba7301710f459da0bface816248181ae21"
+        ],
+        "free-6": [
+          256,
+          1395.149,
+          182.776,
+          288,
+          121,
+          "9ec08932147383f314a15e0c2da07ad9ccc84c8bbaf7e82a0a16cbb9e445054f"
+        ],
+        "free-7": [
+          256,
+          1373.994,
+          185.59,
+          280,
+          122,
+          "02f2d84b986f0e5d072fbab96562312df6eb608513f8eafb4a9de1b491a73806"
+        ],
+        "free-8": [
+          256,
+          1409.287,
+          180.943,
+          296,
+          120,
+          "06a91c7eac3c9df53d72a7c8807ba3703c49f5ee7400ec97cf9e9559a79e4001"
+        ]
+      },
+      "reference": "single-kv-f16",
+      "exact_outputs": 0
+    },
+    "single-q8-n4": {
+      "settings": {
+        "draft": "Q8_0",
+        "temperature": 0.0,
+        "lookup_match_min_max": [
+          4,
+          2,
+          8
+        ],
+        "target_kv_args": [
+          null,
+          null
+        ],
+        "draft_kv_args": [
+          null,
+          null
+        ],
+        "environment": "default",
+        "request_cap": 256
+      },
+      "requests": 5,
+      "generated_tokens": 1280,
+      "median_decode_tok_s": 182.3,
+      "wall_s": 7.347668,
+      "wall_tok_s": 174.205,
+      "proposed": 1472,
+      "accepted": 593,
+      "by_prompt": {
+        "free-4": [
+          256,
+          1480.235,
+          172.27,
+          308,
+          121,
+          "f19a25e6368541ccc4e179789cdd408a1938d49ec8fcc761e92d544bddcecfdc"
+        ],
+        "free-5": [
+          256,
+          1490.77,
+          171.053,
+          298,
+          110,
+          "ce05b220e94243cdcd43cd9e1e4ca2ba7301710f459da0bface816248181ae21"
+        ],
+        "free-6": [
+          256,
+          1394.838,
+          182.817,
+          288,
+          121,
+          "9ec08932147383f314a15e0c2da07ad9ccc84c8bbaf7e82a0a16cbb9e445054f"
+        ],
+        "free-7": [
+          256,
+          1393.344,
+          183.013,
+          284,
+          120,
+          "02f2d84b986f0e5d072fbab96562312df6eb608513f8eafb4a9de1b491a73806"
+        ],
+        "free-8": [
+          256,
+          1398.796,
+          182.3,
+          294,
+          121,
+          "06a91c7eac3c9df53d72a7c8807ba3703c49f5ee7400ec97cf9e9559a79e4001"
+        ]
+      },
+      "reference": "single-kv-f16",
+      "exact_outputs": 0
+    },
+    "single-q8-n4-repeat": {
+      "settings": {
+        "draft": "Q8_0",
+        "temperature": 0.0,
+        "lookup_match_min_max": [
+          4,
+          2,
+          8
+        ],
+        "target_kv_args": [
+          null,
+          null
+        ],
+        "draft_kv_args": [
+          null,
+          null
+        ],
+        "environment": "default",
+        "request_cap": 256
+      },
+      "requests": 5,
+      "generated_tokens": 1280,
+      "median_decode_tok_s": 181.828,
+      "wall_s": 7.342004,
+      "wall_tok_s": 174.339,
+      "proposed": 1472,
+      "accepted": 593,
+      "by_prompt": {
+        "free-4": [
+          256,
+          1474.571,
+          172.932,
+          308,
+          121,
+          "f19a25e6368541ccc4e179789cdd408a1938d49ec8fcc761e92d544bddcecfdc"
+        ],
+        "free-5": [
+          256,
+          1494.943,
+          170.575,
+          298,
+          110,
+          "ce05b220e94243cdcd43cd9e1e4ca2ba7301710f459da0bface816248181ae21"
+        ],
+        "free-6": [
+          256,
+          1400.195,
+          182.117,
+          288,
+          121,
+          "9ec08932147383f314a15e0c2da07ad9ccc84c8bbaf7e82a0a16cbb9e445054f"
+        ],
+        "free-7": [
+          256,
+          1397.557,
+          182.461,
+          284,
+          120,
+          "02f2d84b986f0e5d072fbab96562312df6eb608513f8eafb4a9de1b491a73806"
+        ],
+        "free-8": [
+          256,
+          1402.423,
+          181.828,
+          294,
+          121,
+          "06a91c7eac3c9df53d72a7c8807ba3703c49f5ee7400ec97cf9e9559a79e4001"
+        ]
+      },
+      "reference": "single-kv-f16",
+      "exact_outputs": 0
+    },
+    "single-q8-n8": {
+      "settings": {
+        "draft": "Q8_0",
+        "temperature": 0.0,
+        "lookup_match_min_max": [
+          8,
+          4,
+          48
+        ],
+        "target_kv_args": [
+          null,
+          null
+        ],
+        "draft_kv_args": [
+          null,
+          null
+        ],
+        "environment": "default",
+        "request_cap": 256
+      },
+      "requests": 5,
+      "generated_tokens": 1280,
+      "median_decode_tok_s": 174.398,
+      "wall_s": 7.480539,
+      "wall_tok_s": 171.111,
+      "proposed": 1605,
+      "accepted": 578,
+      "by_prompt": {
+        "free-4": [
+          256,
+          1435.251,
+          177.669,
+          293,
+          121,
+          "3666cec97de060ea0af1d2ae93fb90b4174ec93b11e2a0906a30ca2578e360d5"
+        ],
+        "free-5": [
+          256,
+          1489.054,
+          171.25,
+          292,
+          109,
+          "a926caa77fac40765934cd08895751d25c48acfc551a64251f921fcaded32a90"
+        ],
+        "free-6": [
+          256,
+          1457.653,
+          174.939,
+          364,
+          120,
+          "62c4ae096c9f4d129187eff15690e38201c4ff7d47bfcb19139538deac8cb71c"
+        ],
+        "free-7": [
+          256,
+          1462.175,
+          174.398,
+          328,
+          114,
+          "703ca6fffdadeb7f2189b5dd1e4b7a57e29b2a91d4c6d15ad7a68edfa84e874b"
+        ],
+        "free-8": [
+          256,
+          1464.846,
+          174.08,
+          328,
+          114,
+          "988ea12553ff29f3628a29386e5fd9867da89211191ed41a666c390236b96540"
+        ]
+      },
+      "reference": "single-kv-f16",
+      "exact_outputs": 5
+    },
+    "single-sparse-temp": {
+      "settings": {
+        "draft": "Q4_0",
+        "temperature": 0.7,
+        "lookup_match_min_max": [
+          8,
+          4,
+          48
+        ],
+        "target_kv_args": [
+          null,
+          null
+        ],
+        "draft_kv_args": [
+          null,
+          null
+        ],
+        "environment": "default",
+        "request_cap": 256
+      },
+      "requests": 5,
+      "generated_tokens": 1280,
+      "median_decode_tok_s": 169.107,
+      "wall_s": 7.904842,
+      "wall_tok_s": 161.926,
+      "proposed": 1649,
+      "accepted": 546,
+      "by_prompt": {
+        "free-4": [
+          256,
+          1434.389,
+          177.776,
+          274,
+          118,
+          "8fb4670dc82f2390d711b30edb8c180f92c8d83d9f387bda1ced638700bc9361"
+        ],
+        "free-5": [
+          256,
+          1615.157,
+          157.879,
+          310,
+          102,
+          "5d47bc4d0870194da83648b894741e94b1a0e0a4ee739b9f4d8e52cdf24760e0"
+        ],
+        "free-6": [
+          256,
+          1507.923,
+          169.107,
+          372,
+          116,
+          "60d954d1e4c35c3c633974d778f30b0a6a7aa14d4d3b6f929fa19175b23956d9"
+        ],
+        "free-7": [
+          256,
+          1742.082,
+          146.377,
+          364,
+          87,
+          "7d7d2cd3398866a727efd2a72c5264b2011c31a8ae850017a7a1a4d5fbcc48af"
+        ],
+        "free-8": [
+          256,
+          1399.416,
+          182.219,
+          329,
+          123,
+          "ada6ed5614714fabf64a2f5cc99d8787e3b2b5ae2da1cf04563bbf4fafe1cbb6"
+        ]
+      },
+      "reference": "single-sparse-temp",
+      "exact_outputs": 5
+    },
+    "single-vec-a2": {
+      "settings": {
+        "draft": "Q4_0",
+        "temperature": 0.0,
+        "lookup_match_min_max": [
+          8,
+          4,
+          48
+        ],
+        "target_kv_args": [
+          null,
+          null
+        ],
+        "draft_kv_args": [
+          null,
+          null
+        ],
+        "environment": "default",
+        "request_cap": 256
+      },
+      "requests": 5,
+      "generated_tokens": 1280,
+      "median_decode_tok_s": 174.551,
+      "wall_s": 7.515961,
+      "wall_tok_s": 170.304,
+      "proposed": 1605,
+      "accepted": 578,
+      "by_prompt": {
+        "free-4": [
+          256,
+          1469.086,
+          173.577,
+          299,
+          118,
+          "3666cec97de060ea0af1d2ae93fb90b4174ec93b11e2a0906a30ca2578e360d5"
+        ],
+        "free-5": [
+          256,
+          1490.53,
+          171.08,
+          292,
+          109,
+          "a926caa77fac40765934cd08895751d25c48acfc551a64251f921fcaded32a90"
+        ],
+        "free-6": [
+          256,
+          1458.665,
+          174.817,
+          364,
+          120,
+          "62c4ae096c9f4d129187eff15690e38201c4ff7d47bfcb19139538deac8cb71c"
+        ],
+        "free-7": [
+          256,
+          1439.345,
+          177.164,
+          322,
+          117,
+          "703ca6fffdadeb7f2189b5dd1e4b7a57e29b2a91d4c6d15ad7a68edfa84e874b"
+        ],
+        "free-8": [
+          256,
+          1460.892,
+          174.551,
+          328,
+          114,
+          "988ea12553ff29f3628a29386e5fd9867da89211191ed41a666c390236b96540"
+        ]
+      },
+      "reference": "single-kv-f16",
+      "exact_outputs": 5
+    },
+    "single-vec-b1": {
+      "settings": {
+        "draft": "Q4_0",
+        "temperature": 0.0,
+        "lookup_match_min_max": [
+          8,
+          4,
+          48
+        ],
+        "target_kv_args": [
+          null,
+          null
+        ],
+        "draft_kv_args": [
+          null,
+          null
+        ],
+        "environment": "vector",
+        "request_cap": 256
+      },
+      "requests": 5,
+      "generated_tokens": 1280,
+      "median_decode_tok_s": 160.938,
+      "wall_s": 8.216871,
+      "wall_tok_s": 155.777,
+      "proposed": 1643,
+      "accepted": 508,
+      "by_prompt": {
+        "free-4": [
+          256,
+          1913.039,
+          133.296,
+          323,
+          73,
+          "2811003e680fe6de65c9cbf5ce3cc3fff0a24a36a825e182fb50de9b83464b9c"
+        ],
+        "free-5": [
+          256,
+          1584.459,
+          160.938,
+          308,
+          101,
+          "2f81380945386a203b6288f342ae24ff1701b17be2bf732855e6e3f7168fc0ba"
+        ],
+        "free-6": [
+          256,
+          1528.212,
+          166.862,
+          334,
+          111,
+          "afa967d63af638296f5e44f39d8408b6c4c9af28cf8578644dbc19388dcb99f6"
+        ],
+        "free-7": [
+          256,
+          1592.912,
+          160.084,
+          358,
+          104,
+          "56a19c691fb36cb88db0eb297d7de6be9d0cb27ce113005d69bd9a8c44ff1d01"
+        ],
+        "free-8": [
+          256,
+          1420.124,
+          179.562,
+          320,
+          119,
+          "b66e4a7b5d97f6cf1be4e4cb8a87b7a3a734c1172eda689a5e737da5a0fa2992"
+        ]
+      },
+      "reference": "single-kv-f16",
+      "exact_outputs": 0
+    },
+    "single-vec-b2": {
+      "settings": {
+        "draft": "Q4_0",
+        "temperature": 0.0,
+        "lookup_match_min_max": [
+          8,
+          4,
+          48
+        ],
+        "target_kv_args": [
+          null,
+          null
+        ],
+        "draft_kv_args": [
+          null,
+          null
+        ],
+        "environment": "vector",
+        "request_cap": 256
+      },
+      "requests": 5,
+      "generated_tokens": 1280,
+      "median_decode_tok_s": 155.558,
+      "wall_s": 8.352317,
+      "wall_tok_s": 153.251,
+      "proposed": 1847,
+      "accepted": 504,
+      "by_prompt": {
+        "free-4": [
+          256,
+          1685.02,
+          151.334,
+          339,
+          97,
+          "aebdf15c0688a63a23cd60fba99602a6c046ab08d47665d99b1d4961deb42815"
+        ],
+        "free-5": [
+          256,
+          1639.261,
+          155.558,
+          318,
+          97,
+          "b78e0a2ebee3e09b35adbcabe34d5c7563ceb67b527fe4947e3f0be90c39ac9d"
+        ],
+        "free-6": [
+          256,
+          1498.524,
+          170.167,
+          412,
+          119,
+          "6d78989e04d2422489577b4771cd1a020b40060e5d069377da6b9c4804db6d21"
+        ],
+        "free-7": [
+          256,
+          1718.692,
+          148.369,
+          420,
+          92,
+          "23bf708cd499ad6e55f778c3d67af6a944e7962c73879d9288fe51507a2c877d"
+        ],
+        "free-8": [
+          256,
+          1636.59,
+          155.812,
+          358,
+          99,
+          "eeb289522dea1f11a7711649e37ce7aa4be39b2a8efaf30b0fc0bf161126ec6e"
+        ]
+      },
+      "reference": "single-kv-f16",
+      "exact_outputs": 0
+    },
+    "holdout-ngram-a1": {
+      "settings": {
+        "draft": "Q4_0",
+        "temperature": 0.0,
+        "lookup_match_min_max": [
+          8,
+          4,
+          48
+        ],
+        "target_kv_args": [
+          null,
+          null
+        ],
+        "draft_kv_args": [
+          null,
+          null
+        ],
+        "environment": "default",
+        "request_cap": 256
+      },
+      "requests": 6,
+      "generated_tokens": 1536,
+      "median_decode_tok_s": 170.127,
+      "wall_s": 9.158937,
+      "wall_tok_s": 167.705,
+      "proposed": 1920,
+      "accepted": 671,
+      "by_prompt": {
+        "holdout-1": [
+          256,
+          1525.528,
+          167.155,
+          296,
+          108,
+          "5a2cc2759a1edbc469cf24b2409fd956ba817190cc5052b7b91ff57d8d7f15c2"
+        ],
+        "holdout-2": [
+          256,
+          1518.497,
+          167.929,
+          376,
+          113,
+          "2c49e691a888817e697da5765d01644792183c26e66dbfa8a876b7668ffc3387"
+        ],
+        "holdout-3": [
+          256,
+          1613.986,
+          157.994,
+          316,
+          97,
+          "f1bec13078aee58b45f9fd2be1dc2e08814b472eeab3c284e59ee3b4c90a20dc"
+        ],
+        "holdout-4": [
+          256,
+          1479.756,
+          172.326,
+          302,
+          111,
+          "d667331afdfa3f530aa1901d6464121952df43dbe5ddee51cfb846d8b50fd994"
+        ],
+        "holdout-5": [
+          256,
+          1338.595,
+          190.498,
+          262,
+          125,
+          "fbf1a658825fcfb77996aa2ad438e7ad36e06339f4613a89f399e44dfd29bd71"
+        ],
+        "holdout-6": [
+          256,
+          1440.379,
+          177.037,
+          368,
+          117,
+          "7df201a2ff8a98a6e6b0f393a499d7e87c2d11a445b3f48cd7ad6a103ba7b4ed"
+        ]
+      },
+      "reference": "holdout-ngram-a1",
+      "exact_outputs": 6
+    },
+    "holdout-ngram-b1": {
+      "settings": {
+        "draft": "Q4_0",
+        "temperature": 0.0,
+        "lookup_match_min_max": [
+          4,
+          2,
+          8
+        ],
+        "target_kv_args": [
+          null,
+          null
+        ],
+        "draft_kv_args": [
+          null,
+          null
+        ],
+        "environment": "default",
+        "request_cap": 256
+      },
+      "requests": 6,
+      "generated_tokens": 1536,
+      "median_decode_tok_s": 171.468,
+      "wall_s": 9.218964,
+      "wall_tok_s": 166.613,
+      "proposed": 1868,
+      "accepted": 674,
+      "by_prompt": {
+        "holdout-1": [
+          256,
+          1611.445,
+          158.243,
+          322,
+          103,
+          "04e416849b9e5bec1fc23b482686d74e9156d092a2b96b8100a0bda6d917a814"
+        ],
+        "holdout-2": [
+          256,
+          1392.227,
+          183.16,
+          288,
+          120,
+          "6edc1b9b242b2d702a518585f5c18193c218683bcccb81a92288dd4fbf870a44"
+        ],
+        "holdout-3": [
+          256,
+          1587.537,
+          160.626,
+          320,
+          101,
+          "384e55530637e28f5043b776a0a16a63192f8d5fa80f8fb0bfa2408f2d9247ff"
+        ],
+        "holdout-4": [
+          256,
+          1402.203,
+          181.857,
+          314,
+          124,
+          "3563036914ed8fa222677136ded9da358506f6531956e3419cb94468fe9d1f81"
+        ],
+        "holdout-5": [
+          256,
+          1583.078,
+          161.079,
+          340,
+          103,
+          "75e43300502936911e636da16682ec11bba746b6b7bb6badbf16d3502e1007dc"
+        ],
+        "holdout-6": [
+          256,
+          1372.231,
+          185.829,
+          284,
+          123,
+          "a33c9b876cf8172e2294ec5f14043906d5d0f1ce7ac3ee7e2b0f8f4de3d2bbc7"
+        ]
+      },
+      "reference": "holdout-ngram-a1",
+      "exact_outputs": 0
+    },
+    "holdout-ngram-b2": {
+      "settings": {
+        "draft": "Q4_0",
+        "temperature": 0.0,
+        "lookup_match_min_max": [
+          4,
+          2,
+          8
+        ],
+        "target_kv_args": [
+          null,
+          null
+        ],
+        "draft_kv_args": [
+          null,
+          null
+        ],
+        "environment": "default",
+        "request_cap": 256
+      },
+      "requests": 6,
+      "generated_tokens": 1536,
+      "median_decode_tok_s": 171.303,
+      "wall_s": 9.216653,
+      "wall_tok_s": 166.655,
+      "proposed": 1868,
+      "accepted": 674,
+      "by_prompt": {
+        "holdout-1": [
+          256,
+          1605.028,
+          158.876,
+          322,
+          103,
+          "04e416849b9e5bec1fc23b482686d74e9156d092a2b96b8100a0bda6d917a814"
+        ],
+        "holdout-2": [
+          256,
+          1397.815,
+          182.428,
+          288,
+          120,
+          "6edc1b9b242b2d702a518585f5c18193c218683bcccb81a92288dd4fbf870a44"
+        ],
+        "holdout-3": [
+          256,
+          1580.638,
+          161.327,
+          320,
+          101,
+          "384e55530637e28f5043b776a0a16a63192f8d5fa80f8fb0bfa2408f2d9247ff"
+        ],
+        "holdout-4": [
+          256,
+          1411.525,
+          180.656,
+          314,
+          124,
+          "3563036914ed8fa222677136ded9da358506f6531956e3419cb94468fe9d1f81"
+        ],
+        "holdout-5": [
+          256,
+          1574.562,
+          161.95,
+          340,
+          103,
+          "75e43300502936911e636da16682ec11bba746b6b7bb6badbf16d3502e1007dc"
+        ],
+        "holdout-6": [
+          256,
+          1378.861,
+          184.935,
+          284,
+          123,
+          "a33c9b876cf8172e2294ec5f14043906d5d0f1ce7ac3ee7e2b0f8f4de3d2bbc7"
+        ]
+      },
+      "reference": "holdout-ngram-a1",
+      "exact_outputs": 0
+    },
+    "holdout-ngram-a2": {
+      "settings": {
+        "draft": "Q4_0",
+        "temperature": 0.0,
+        "lookup_match_min_max": [
+          8,
+          4,
+          48
+        ],
+        "target_kv_args": [
+          null,
+          null
+        ],
+        "draft_kv_args": [
+          null,
+          null
+        ],
+        "environment": "default",
+        "request_cap": 256
+      },
+      "requests": 6,
+      "generated_tokens": 1536,
+      "median_decode_tok_s": 170.237,
+      "wall_s": 9.2255,
+      "wall_tok_s": 166.495,
+      "proposed": 1920,
+      "accepted": 671,
+      "by_prompt": {
+        "holdout-1": [
+          256,
+          1536.948,
+          165.913,
+          296,
+          108,
+          "5a2cc2759a1edbc469cf24b2409fd956ba817190cc5052b7b91ff57d8d7f15c2"
+        ],
+        "holdout-2": [
+          256,
+          1518.604,
+          167.917,
+          376,
+          113,
+          "2c49e691a888817e697da5765d01644792183c26e66dbfa8a876b7668ffc3387"
+        ],
+        "holdout-3": [
+          256,
+          1629.874,
+          156.454,
+          316,
+          97,
+          "f1bec13078aee58b45f9fd2be1dc2e08814b472eeab3c284e59ee3b4c90a20dc"
+        ],
+        "holdout-4": [
+          256,
+          1477.779,
+          172.556,
+          302,
+          111,
+          "d667331afdfa3f530aa1901d6464121952df43dbe5ddee51cfb846d8b50fd994"
+        ],
+        "holdout-5": [
+          256,
+          1351.929,
+          188.619,
+          262,
+          125,
+          "fbf1a658825fcfb77996aa2ad438e7ad36e06339f4613a89f399e44dfd29bd71"
+        ],
+        "holdout-6": [
+          256,
+          1444.593,
+          176.52,
+          368,
+          117,
+          "7df201a2ff8a98a6e6b0f393a499d7e87c2d11a445b3f48cd7ad6a103ba7b4ed"
+        ]
+      },
+      "reference": "holdout-ngram-a1",
+      "exact_outputs": 6
+    },
+    "qa-ngram-4": {
+      "settings": {
+        "draft": "Q4_0",
+        "temperature": 0.0,
+        "lookup_match_min_max": [
+          4,
+          2,
+          8
+        ],
+        "target_kv_args": [
+          null,
+          null
+        ],
+        "draft_kv_args": [
+          null,
+          null
+        ],
+        "environment": "default",
+        "request_cap": 64
+      },
+      "requests": 6,
+      "generated_tokens": 23,
+      "median_decode_tok_s": 122.902,
+      "wall_s": 0.323968,
+      "wall_tok_s": 70.995,
+      "proposed": 22,
+      "accepted": 15,
+      "by_prompt": {
+        "qa-1": [
+          3,
+          18.396,
+          108.719,
+          2,
+          2,
+          "73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049"
+        ],
+        "qa-2": [
+          4,
+          11.142,
+          269.251,
+          2,
+          2,
+          "295799bbe4c6e95d2de2f7e60d22a3c3ce63bc44a7da649904bc81803201bc30"
+        ],
+        "qa-3": [
+          6,
+          20.721,
+          241.301,
+          4,
+          4,
+          "d8c85d93367f9ebb51148c0a399b58ca7386e2de1a4ffcc5e925048f6d4e2250"
+        ],
+        "qa-4": [
+          2,
+          10.734,
+          93.162,
+          2,
+          2,
+          "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451"
+        ],
+        "qa-5": [
+          2,
+          10.755,
+          92.98,
+          2,
+          2,
+          "d451c07d739b33060e74dd870a7358770d977dbe716b40207b724a2c48629494"
+        ],
+        "qa-6": [
+          6,
+          36.474,
+          137.084,
+          10,
+          3,
+          "ec67f55b7d65e83fa4c55d4bd1ef9adbeebb2c19bea3d7286133c8530f0068e5"
+        ]
+      },
+      "expected_exact": 6,
+      "reference": "fastqa2",
+      "exact_outputs": 6
+    }
+  },
+  "holdout_order": [
+    "holdout-ngram-a1",
+    "holdout-ngram-b1",
+    "holdout-ngram-b2",
+    "holdout-ngram-a2"
+  ],
+  "holdout_paired_rounds": [
+    {
+      "a": "holdout-ngram-a1",
+      "b": "holdout-ngram-b1",
+      "delta_median_decode_tok_s": 1.341,
+      "delta_wall_tok_s": -1.092,
+      "b_faster_prompts": 4,
+      "exact_outputs": 0
+    },
+    {
+      "a": "holdout-ngram-a2",
+      "b": "holdout-ngram-b2",
+      "delta_median_decode_tok_s": 1.066,
+      "delta_wall_tok_s": 0.16,
+      "b_faster_prompts": 4,
+      "exact_outputs": 0
+    }
+  ],
+  "holdout_exact_across_repeats": {
+    "a": 6,
+    "b": 6
+  },
+  "qa_reference": "fastqa2 in gguf-fastchat.json, same six prompts and temperature 0; only content equality is compared across protocols."
+}
