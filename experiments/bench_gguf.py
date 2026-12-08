@@ -7,6 +7,7 @@ On Windows add --dll-dir with the matching CUDA vendor DLL directory if needed.
 By default the benchmark measures /completion (seed 7). With --chat it measures
 /v1/chat/completions directly, including server-side chat formatting, with seed 42,
 thinking disabled and native token timings. Add --system TEXT for a system message.
+Both endpoints use --temperature for warm-up and measured requests (default 0).
 A UTF-8 JSON array of distinct user messages can be supplied with --prompts-file FILE.
 For a separate local draft GGUF use --draft-model FILE. Optional native
 tuning flags follow --server-args. For manuscript correction, for example:
@@ -47,6 +48,7 @@ PROMPTS = (
 # Permit local inference tuning without exposing network, logging, or credential flags.
 TUNING_FLAGS = {
     "--spec-type", "--spec-draft-n-max", "--spec-draft-n-min", "--spec-draft-p-min",
+    "--spec-draft-sampling",
     "--spec-ngram-mod-n-match", "--spec-ngram-mod-n-min", "--spec-ngram-mod-n-max",
     "-bs", "--backend-sampling", "--spec-draft-backend-sampling", "--no-spec-draft-backend-sampling",
     "-ngld", "--spec-draft-ngl", "--gpu-layers-draft", "--n-gpu-layers-draft",
@@ -157,15 +159,15 @@ def normalized_decode_tps(timings):
     return rate if math.isfinite(rate) else None
 
 
-def complete(port, prompt, n_predict, timeout, origin, gate):
+def complete(port, prompt, n_predict, timeout, origin, gate, temperature=0.0):
     user_text, messages = prompt
     if messages is None:
         endpoint = "/completion"
-        body = {"prompt": user_text, "n_predict": n_predict, "temperature": 0.0, "seed": 7,
+        body = {"prompt": user_text, "n_predict": n_predict, "temperature": temperature, "seed": 7,
                 "cache_prompt": False, "stream": False, "return_tokens": True}
     else:
         endpoint = "/v1/chat/completions"
-        body = {"messages": messages, "max_tokens": n_predict, "temperature": 0, "seed": 42,
+        body = {"messages": messages, "max_tokens": n_predict, "temperature": temperature, "seed": 42,
                 "stream": False, "cache_prompt": False, "chat_template_kwargs": {"enable_thinking": False},
                 "timings_per_token": True}
     gate.wait(timeout=30)
@@ -203,9 +205,9 @@ def complete(port, prompt, n_predict, timeout, origin, gate):
                 start_s=started, end_s=ended, latency_s=ended - started)
 
 
-def wave(pool, port, prompts, n_predict, timeout, origin):
+def wave(pool, port, prompts, n_predict, timeout, origin, temperature=0.0):
     gate = Barrier(len(prompts) + 1)
-    futures = [pool.submit(complete, port, prompt, n_predict, timeout, origin, gate) for prompt in prompts]
+    futures = [pool.submit(complete, port, prompt, n_predict, timeout, origin, gate, temperature) for prompt in prompts]
     start = time.perf_counter() - origin
     gate.wait(timeout=30)
     rows = [future.result() for future in futures]
@@ -219,7 +221,7 @@ def benchmark(port, args):
             for i in range(max(args.parallel))]
     origin = time.perf_counter()
     with ThreadPoolExecutor(max_workers=max(args.parallel)) as pool:
-        wave(pool, port, warm, min(args.n_predict, 8), args.timeout, origin)
+        wave(pool, port, warm, min(args.n_predict, 8), args.timeout, origin, args.temperature)
         runs = []
         for repeat in range(args.repeats):
             widths = args.parallel if repeat % 2 == 0 else reversed(args.parallel)
@@ -227,7 +229,7 @@ def benchmark(port, args):
                 groups = []
                 for start in range(0, args.requests, width):
                     prompts = prepared[start:start + width]
-                    groups.append(wave(pool, port, prompts, args.n_predict, args.timeout, origin))
+                    groups.append(wave(pool, port, prompts, args.n_predict, args.timeout, origin, args.temperature))
                 elapsed = groups[-1]["end_s"] - groups[0]["start_s"]
                 rows = [row for group in groups for row in group["requests"]]
                 count = sum(row["generated_tokens"] for row in rows)
@@ -253,6 +255,7 @@ def main():
     parser.add_argument("--system", help="Optional system message used with --chat")
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--n-predict", type=int, default=32)
+    parser.add_argument("--temperature", type=float, default=0.0, help="Sampling temperature for every request (default: 0)")
     parser.add_argument("--ctx-size", type=int, default=4096, help="Total context shared across server slots")
     parser.add_argument("--gpu-layers", type=int, default=99)
     parser.add_argument("--startup-timeout", type=float, default=180)
@@ -283,6 +286,8 @@ def main():
         parser.error("--parallel widths must be distinct")
     if min(args.repeats, args.n_predict, args.ctx_size) <= 0 or args.gpu_layers < 0:
         parser.error("Counts and context must be positive; GPU layers must be non-negative")
+    if not math.isfinite(args.temperature) or args.temperature < 0:
+        parser.error("--temperature must be finite and non-negative")
     if any(not math.isfinite(v) or v <= 0 for v in (args.timeout, args.startup_timeout)):
         parser.error("Timeouts must be finite and positive")
     for arg in args.server_args:
@@ -298,7 +303,7 @@ def main():
                       model_bytes=args.model.stat().st_size, server_slots=max(args.parallel), ctx_size=args.ctx_size,
                       requested_gpu_layers=args.gpu_layers, server_args=args.server_args, widths=args.parallel,
                       prompts_per_width=args.requests, repeats=args.repeats, n_predict=args.n_predict,
-                      temperature=0, seed=42 if args.chat else 7, cache_prompt=False, warmup_requests=max(args.parallel),
+                      temperature=args.temperature, seed=42 if args.chat else 7, cache_prompt=False, warmup_requests=max(args.parallel),
                       warmup_n_predict=min(args.n_predict, 8), timings_origin="seconds from benchmark start", runs=runs)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
