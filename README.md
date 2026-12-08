@@ -4,13 +4,24 @@
 
 Pixel packs UTF-8 bytes into RGB triplets and trains a causal neural network directly on `pixel_values` tensors. No learned BPE/WordPiece vocabulary is used.
 
+## 日本語の文章を入力しながら補完する
+
+Python 3.12の仮想環境にインストールすると、学習済みモデル付きの文章エディターを起動できます。デスクトップ版はTkを使用します。
+
+```sh
+python -m pip install .
+pixel-editor
+```
+
+本文を入力すると候補が表示されます。続きを使いたいときはTabで採用し、自分で書きたいときはそのまま入力します。カーソルより前で同じ表現が現れた箇所を探し、使える文脈がなければPixelと文字n-gramで短い続きを生成します。入力と推論はPC内で処理します。
+
 ## 日本語の自由文を補完する
 
 文章の途中までを入力すると、`pixel-complete` が続きの文字を生成します。候補文ファイルは不要です。CPUで動く学習済みモデルを同梱しています。Pythonの仮想環境で、リポジトリのルートから試せます。
 
 ```sh
 python -m pip install .
-pixel-complete --model examples/japanese_prose/model --prompt "今日は朝から雨が降って" --max-chars 3
+pixel-complete --prompt "今日は朝から雨が降って" --max-chars 3
 ```
 
 この例の出力は「今日は朝から雨が降っている。」です。学習に使わなかった作家の文学作品192か所で次の1文字が一致したのは48件、別のニュース・ブログ128文では27件でした。[評価・比較・再現手順](examples/japanese_prose/README.ja.md)
