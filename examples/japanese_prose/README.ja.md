@@ -27,6 +27,17 @@ pixel-complete --model examples/japanese_prose/model --interactive
 
 配布モデルの次の1文字の一致率は文学25.0%、ニュース・ブログ21.1%です。文字n-gram単独は文学で27.6%、ニュース・ブログで19.5%でした。先頭3文字では両方の評価でn-gram単独が上回りました。文学192例で配布モデルが原文と連続で一致した長さは平均0.35文字、ニュース・ブログ128例では0.25文字です。原文と異なる自然な続きもこの採点では不正解になります。意味の自然さや入力時間の短縮は未測定です。
 
+### 次の1文字が候補に入った件数
+
+同じ320か所で、原文の次の1文字が文字n-gramの上位何位までに現れたかを数えました。各「上位」列は累積件数です。右端の3列は、上位32文字から選ぶ配布モデルの結果で、各行の合計が評価件数になります。
+
+| 評価資料 | 上位1 | 上位3 | 上位8 | 上位32 | 正解を選択 | 候補内で別の文字を選択 | 正解が候補外 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 文学（192件） | 53 | 82 | 102 | 138 | 48 | 90 | 54 |
+| ニュース・ブログ（128件） | 25 | 39 | 56 | 76 | 27 | 49 | 52 |
+
+文学では、候補内に正解があっても別の文字を選んだ例が90件ありました。ニュース・ブログでは、正解が候補外だった例が52件あり、現在の32文字をどのように並べ替えても、その52件の原文は再現できません。[集計結果と使用モデルのハッシュ](evaluation/candidate_coverage.json)
+
 ### 学習と評価の分離
 
 - 青空文庫の5作者10作品、331,676文字だけで両モデルを学習しました。別の3作者3作品（梶井基次郎・有島武郎・泉鏡花）の192か所でPixelの混合重みを0.1、0.25、0.5から選び、0.5に固定しました。次の1文字正解数、平均連続一致長、小さい重みの順で選択しました。
@@ -52,5 +63,11 @@ python -m experiments.evaluate_web_prose --data ./prose-data --bundle ./prose-mo
 ```
 
 配布モデルを再採点する場合は、本文を取得した後、最後の2コマンドで `--bundle examples/japanese_prose/model` と `--dev-report examples/japanese_prose/evaluation/dev.json` を指定できます。
+
+配布版の候補順位表は次のコマンドで再現できます。文学は同梱の評価記録、ニュース・ブログは固定版の文IDと開始位置を使います。
+
+```sh
+python -m experiments.evaluate_candidate_coverage --source ./ud-cache/ja_gsd-ud-test.conllu --output ./candidate-coverage.json
+```
 
 青空文庫の作品は公式目録で著作権フラグが「なし」のものを選びました。原典、底本、入力者、校正者、加工手順とハッシュは目録に記録しています。UD Japanese GSDの元データはGoogle UDT 2.0由来で、UD Japanese GSD contributorsによるCC BY-SA 4.0のデータです。現代文の評価結果には文ID、位置、各手法の一致長を収録しています。[出典と加工記録](evaluation/corpus.json) · [青空文庫の取扱規準](https://www.aozora.gr.jp/guide/kijyunn.html) · [UDの固定版とクレジット](https://github.com/UniversalDependencies/UD_Japanese-GSD/tree/8e5794fae6d25796437a64a08c497a5c870b7b09)
