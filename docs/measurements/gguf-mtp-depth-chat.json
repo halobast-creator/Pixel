@@ -1,0 +1,229 @@
+{
+  "model_sha256": "64434f2da081f912729e5c4732def7303eb5244d3fee493b9675bc4e9af52d4c",
+  "runtime": "llmash e70817ac1 build 789, Windows, RTX 5060 8 GB, QAT Q4_0 assistant with restored vocabulary clusters",
+  "protocol": "Single HTTP chat slot, fresh server process per run, one 8-token warmup, three sequential 256-token requests, prompt cache disabled, seed 42 and temperature zero. No profiler. Decode rates exclude the first generated token; wall rates sum all emitted tokens over the time for three requests.",
+  "server_args": [
+    "--no-ui",
+    "--cache-ram",
+    "0",
+    "--fit",
+    "off",
+    "-fa",
+    "on",
+    "--reasoning",
+    "off",
+    "--reasoning-budget",
+    "-1",
+    "-bs",
+    "-ngld",
+    "999",
+    "-b",
+    "256",
+    "-ub",
+    "64",
+    "--spec-type",
+    "ngram-mod,draft-mtp",
+    "--spec-draft-n-max",
+    "<depth>",
+    "--spec-ngram-mod-n-match",
+    "8",
+    "--spec-ngram-mod-n-min",
+    "4",
+    "--spec-ngram-mod-n-max",
+    "48"
+  ],
+  "environment": {
+    "LLAMA_DRAFT_CENTROIDS": "1"
+  },
+  "prompts": {
+    "9": "地域の資料庫で、手書きのカードが一箱見つかりました。新しい担当者が探しやすく、元の並びもたどれるように、どのように整理を始めますか。具体例を交えて説明してください。",
+    "10": "公民館で住民が雨量を毎日記録します。記録を交代しながら続けられる仕組みと、うっかり観測を忘れた日の記入例を提案してください。",
+    "11": "人数の少ない合唱団が、初めての曲を一時間で練習します。指揮者がいない日でも進められるよう、参加者の役割分担と時間の使い方を説明してください。"
+  },
+  "sequence": [
+    "a1",
+    "b1",
+    "b2",
+    "a2"
+  ],
+  "runs": {
+    "a1": {
+      "depth": 2,
+      "median_decode_tok_s": 179.289,
+      "wall_tok_s": 176.237,
+      "elapsed_s": 4.357765,
+      "per_question_decode": [
+        179.289,
+        178.403,
+        185.296
+      ],
+      "per_question_tokens": [
+        256,
+        256,
+        256
+      ],
+      "proposed": 968,
+      "accepted": 365,
+      "output_sha256": [
+        "342f6bddf80a7d5eacccaa88cafc045bd78d86d713fd7abe5962f7ec2f67d7ac",
+        "936f02d7b0b5fd0d45ea5e95b6ea6ad17d34aedef0e87a78e3c9fd8e4a9fa7ca",
+        "34e071cae55e799d26fb7f77201cb1860811ee8510451e1ff601c94ce15d411f"
+      ],
+      "bench_result_sha256": "65e3225203ad185371d9d39187f0928c3be359bf8aa034457615fb5938a5b8f8"
+    },
+    "b1": {
+      "depth": 3,
+      "median_decode_tok_s": 166.456,
+      "wall_tok_s": 162.137,
+      "elapsed_s": 4.736734,
+      "per_question_decode": [
+        163.794,
+        166.456,
+        169.542
+      ],
+      "per_question_tokens": [
+        256,
+        256,
+        256
+      ],
+      "proposed": 1335,
+      "accepted": 381,
+      "output_sha256": [
+        "342f6bddf80a7d5eacccaa88cafc045bd78d86d713fd7abe5962f7ec2f67d7ac",
+        "49decbfdaaa4d426db28533acc2960dda8401ecbfd741de3da334c3aa56148a5",
+        "3d9a2041c7ab08b0cc5031fe1a16e6dfa6c9064ad8c371785719365b8c017554"
+      ],
+      "bench_result_sha256": "8fe7871cf96b93e1ba3b8e1cf2bce106b0b6de7f139647cc776655db84bf1507"
+    },
+    "b2": {
+      "depth": 3,
+      "median_decode_tok_s": 166.203,
+      "wall_tok_s": 161.474,
+      "elapsed_s": 4.756189,
+      "per_question_decode": [
+        163.757,
+        166.203,
+        167.397
+      ],
+      "per_question_tokens": [
+        256,
+        256,
+        256
+      ],
+      "proposed": 1335,
+      "accepted": 381,
+      "output_sha256": [
+        "342f6bddf80a7d5eacccaa88cafc045bd78d86d713fd7abe5962f7ec2f67d7ac",
+        "49decbfdaaa4d426db28533acc2960dda8401ecbfd741de3da334c3aa56148a5",
+        "3d9a2041c7ab08b0cc5031fe1a16e6dfa6c9064ad8c371785719365b8c017554"
+      ],
+      "bench_result_sha256": "f5946624904df9a43fbcda5e23372498a799d609d2e8d5f5218c9cfde697a8a0"
+    },
+    "a2": {
+      "depth": 2,
+      "median_decode_tok_s": 179.016,
+      "wall_tok_s": 177.195,
+      "elapsed_s": 4.3342,
+      "per_question_decode": [
+        179.016,
+        178.619,
+        186.933
+      ],
+      "per_question_tokens": [
+        256,
+        256,
+        256
+      ],
+      "proposed": 968,
+      "accepted": 365,
+      "output_sha256": [
+        "342f6bddf80a7d5eacccaa88cafc045bd78d86d713fd7abe5962f7ec2f67d7ac",
+        "936f02d7b0b5fd0d45ea5e95b6ea6ad17d34aedef0e87a78e3c9fd8e4a9fa7ca",
+        "34e071cae55e799d26fb7f77201cb1860811ee8510451e1ff601c94ce15d411f"
+      ],
+      "bench_result_sha256": "656b1701c19689f400706a5547fa86ac24166c306396d117623f18525bfb6248"
+    }
+  },
+  "exact_output_counts": {
+    "a1_a2": 3,
+    "b1_b2": 3,
+    "a1_b1": 1,
+    "a2_b2": 1
+  },
+  "n_prompts": 3,
+  "minimum_draft_probability": {
+    "depth": 3,
+    "p_min": 0.5,
+    "median_decode": 166.1578760462245,
+    "wall_tps": 163.4163620384239,
+    "per_prompt": [
+      165.38820503208206,
+      166.1578760462245,
+      170.27220850399505
+    ],
+    "counts": [
+      256,
+      256,
+      256
+    ],
+    "proposed": 1335,
+    "accepted": 381,
+    "exact_outputs_vs_b1": 3,
+    "exact_outputs_vs_b2": 3,
+    "percent_vs_mean_b1_b2": -0.10318311170027794,
+    "wall_percent_vs_mean_b1_b2": 0.9955545629931617
+  },
+  "launcher_streaming": {
+    "launcher": "Start-Huihui-Fast.cmd -Port <free loopback port>",
+    "endpoint": "/v1/chat/completions",
+    "start": "perf_counter_ns immediately before TCP connect on a fresh HTTP connection per request",
+    "first_content": "first SSE data line containing a nonempty delta.content; role and empty events excluded",
+    "complete": "receipt of the SSE [DONE] line",
+    "warmup_tokens_requested": 8,
+    "slots": 1,
+    "temperature": 0,
+    "seed": 42,
+    "cache_prompt": false,
+    "max_tokens": 256,
+    "rows": [
+      {
+        "first_content_ms": 46.0445,
+        "first_nonblank_content_ms": 46.0445,
+        "done_ms": 1463.31,
+        "received_done": true,
+        "completion_tokens": 256,
+        "finish_reason": "length",
+        "prompt_id": "free-9",
+        "exact_nonstream_a1": true,
+        "output_sha256": "342f6bddf80a7d5eacccaa88cafc045bd78d86d713fd7abe5962f7ec2f67d7ac"
+      },
+      {
+        "first_content_ms": 44.9124,
+        "first_nonblank_content_ms": 44.9124,
+        "done_ms": 1464.1025,
+        "received_done": true,
+        "completion_tokens": 256,
+        "finish_reason": "length",
+        "prompt_id": "free-10",
+        "exact_nonstream_a1": true,
+        "output_sha256": "936f02d7b0b5fd0d45ea5e95b6ea6ad17d34aedef0e87a78e3c9fd8e4a9fa7ca"
+      },
+      {
+        "first_content_ms": 50.301,
+        "first_nonblank_content_ms": 50.301,
+        "done_ms": 1415.3787,
+        "received_done": true,
+        "completion_tokens": 256,
+        "finish_reason": "length",
+        "prompt_id": "free-11",
+        "exact_nonstream_a1": true,
+        "output_sha256": "34e071cae55e799d26fb7f77201cb1860811ee8510451e1ff601c94ce15d411f"
+      }
+    ],
+    "all_received_done": true,
+    "exact_outputs_vs_nonstream_a1": 3,
+    "server_stopped": true,
+    "median_first_content_ms": 46.0445,
+    "median_done_ms": 1463.31
+  }
+}
