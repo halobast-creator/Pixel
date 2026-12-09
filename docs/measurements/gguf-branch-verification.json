@@ -1,0 +1,1119 @@
+{
+  "target": {
+    "file": "Huihui-gemma-4-E4B-it-qat-q4_0-unquantized-abliterated-Q4_K.gguf",
+    "sha256": "64434f2da081f912729e5c4732def7303eb5244d3fee493b9675bc4e9af52d4c"
+  },
+  "fixture": {
+    "file": "gguf-branch-cases.txt",
+    "sha256_utf8_lf": "2288c8712aad41f16645b93edebc8710aaa65e49fc94e647e56cbfc65ff30e9f",
+    "selection": "All free-4..8, with zero-based verification rounds fixed at 0,24,48,72 per input. Round 0 follows the first committed response ID. No ranking-based selection.",
+    "contents": "Each row has prompt number, zero-based round, prefix length, prefix IDs through the anchor, three first proposals, three second proposals conditioned only on the first-ranked first proposal."
+  },
+  "candidate_source": {
+    "runtime": "llmash v0.6.2a build 789 e70817ac1a59a649f0cb2f0239708832da4aac9c",
+    "draft_sha256": "803c825947a0c59241f6c45113da955114b4dc455ed6d9ab2ff508cf6be84c57",
+    "draft": "qat-mtp-gemma-4-E4B-it-Q4_0-centroids.gguf",
+    "protocol": "Target-greedy, sequential MTP depth 2, LLAMA_NO_MTP_CHAIN=1, LLAMA_DRAFT_CENTROIDS=1; free-4 through free-8 from gguf-cuda.json; 256 API output IDs each."
+  },
+  "offline_coverage": {
+    "verified_rounds": 700,
+    "eligible_rounds": 696,
+    "excluded_rounds": 4,
+    "eligibility": "Both next target IDs must remain within the API response. Each excluded round had one returned ID remaining.",
+    "scope": "All widths reuse states visited by the recorded linear run. Advance counts one target correction or bonus plus the length of the matching draft path. Repeated state visits under a new online policy are unmeasured.",
+    "by_target_batch_rows": {
+      "3": {
+        "advance_counts_1_2_3": [
+          329,
+          159,
+          208
+        ],
+        "matched_draft_ids": 575,
+        "committed_ids": 1271,
+        "mean_committed_ids": 1.826149
+      },
+      "5": {
+        "advance_counts_1_2_3": [
+          205,
+          283,
+          208
+        ],
+        "matched_draft_ids": 699,
+        "committed_ids": 1395,
+        "mean_committed_ids": 2.00431
+      },
+      "7": {
+        "advance_counts_1_2_3": [
+          205,
+          228,
+          263
+        ],
+        "matched_draft_ids": 754,
+        "committed_ids": 1450,
+        "mean_committed_ids": 2.083333
+      }
+    }
+  },
+  "verification": {
+    "runtime": "llama.cpp b13077 9b2d8001a3c9a1451e5de7cc480833801b8f4b82, Windows CUDA 13.5, GeForce RTX 5060 8 GB",
+    "context": "512 positions, unified F16 K/V, flash attention enabled, batch 256, ubatch 64, 8 threads for batch and decode, 999 requested GPU layers. Scalar and packed contexts allow 1 and 5 sequences, respectively.",
+    "topology": "Rows 3, 5 and 7 pack the anchor plus (1,1), (3,1) and (3,3) candidates at depths one and two. All second-level alternatives descend from the first-ranked first proposal.",
+    "timing": "One native target decode with synchronization per call; inclusive time adds host argmax over the 262144 logits at every packed row. Two warm-ups then six timed calls per state and width. Width order rotates by state. Medians below pool the 120 calls for each width.",
+    "excluded": "Model load, recorded draft proposal generation, parent prefill, scalar oracle, KV restore/branch setup, post-argmax path selection, committing/rolling back a live stream, server and transport.",
+    "rate": "Sum of (1 + matched draft depth) across 120 repeated fixed-state calls divided by their summed argmax-inclusive seconds. This diagnostic replays the same states and does not measure end-to-end generation.",
+    "agreement": "Compare packed IDs with a scalar, independent decode at each node, once per state and width. All six repeats agree within a state and width. Selected-rank agreement excludes the bonus ID; the last metric includes it.",
+    "by_target_batch_rows": {
+      "3": {
+        "states": 20,
+        "timed_calls": 120,
+        "median_decode_sync_ms": 10.9112,
+        "median_with_argmax_ms": 10.98435,
+        "summed_decode_sync_s": 1.3101788,
+        "summed_with_argmax_s": 1.3189715,
+        "committed_per_20_states": 43,
+        "committed_over_timed_calls": 258,
+        "target_verify_only_committed_ids_per_s": 195.607,
+        "matching_unique_node_ids": 60,
+        "unique_node_ids": 60,
+        "states_matching_selected_ranks": 20,
+        "states_matching_selected_ranks_and_bonus_id": 20
+      },
+      "5": {
+        "states": 20,
+        "timed_calls": 120,
+        "median_decode_sync_ms": 10.1656,
+        "median_with_argmax_ms": 10.29115,
+        "summed_decode_sync_s": 1.229523,
+        "summed_with_argmax_s": 1.243851,
+        "committed_per_20_states": 46,
+        "committed_over_timed_calls": 276,
+        "target_verify_only_committed_ids_per_s": 221.8915,
+        "matching_unique_node_ids": 95,
+        "unique_node_ids": 100,
+        "states_matching_selected_ranks": 20,
+        "states_matching_selected_ranks_and_bonus_id": 18
+      },
+      "7": {
+        "states": 20,
+        "timed_calls": 120,
+        "median_decode_sync_ms": 10.0217,
+        "median_with_argmax_ms": 10.19655,
+        "summed_decode_sync_s": 1.2177957,
+        "summed_with_argmax_s": 1.2375698,
+        "committed_per_20_states": 50,
+        "committed_over_timed_calls": 300,
+        "target_verify_only_committed_ids_per_s": 242.4106,
+        "matching_unique_node_ids": 138,
+        "unique_node_ids": 140,
+        "states_matching_selected_ranks": 20,
+        "states_matching_selected_ranks_and_bonus_id": 20
+      }
+    }
+  },
+  "state_summary_columns": [
+    "prompt",
+    "round",
+    "prefix_tokens",
+    "3_rows",
+    "5_rows",
+    "7_rows"
+  ],
+  "per_width_state_columns": [
+    "committed",
+    "median_decode_sync_ms",
+    "median_with_argmax_ms"
+  ],
+  "states": [
+    [
+      "free-4",
+      0,
+      35,
+      [
+        3,
+        10.6511,
+        10.727
+      ],
+      [
+        3,
+        10.1159,
+        10.22725
+      ],
+      [
+        3,
+        9.96225,
+        10.12455
+      ]
+    ],
+    [
+      "free-4",
+      24,
+      83,
+      [
+        3,
+        10.62095,
+        10.6953
+      ],
+      [
+        3,
+        9.9611,
+        10.0807
+      ],
+      [
+        3,
+        9.9435,
+        10.09645
+      ]
+    ],
+    [
+      "free-4",
+      48,
+      128,
+      [
+        3,
+        10.91645,
+        10.98635
+      ],
+      [
+        3,
+        10.50325,
+        10.61615
+      ],
+      [
+        3,
+        10.32185,
+        10.4723
+      ]
+    ],
+    [
+      "free-4",
+      72,
+      168,
+      [
+        2,
+        11.09325,
+        11.1623
+      ],
+      [
+        2,
+        10.166,
+        10.28345
+      ],
+      [
+        3,
+        10.1206,
+        10.2945
+      ]
+    ],
+    [
+      "free-5",
+      0,
+      29,
+      [
+        3,
+        10.7518,
+        10.8198
+      ],
+      [
+        3,
+        9.95975,
+        10.08175
+      ],
+      [
+        3,
+        9.9434,
+        10.11295
+      ]
+    ],
+    [
+      "free-5",
+      24,
+      71,
+      [
+        1,
+        10.62395,
+        10.7005
+      ],
+      [
+        2,
+        10.22945,
+        10.344
+      ],
+      [
+        2,
+        10.00205,
+        10.17325
+      ]
+    ],
+    [
+      "free-5",
+      48,
+      114,
+      [
+        3,
+        10.81555,
+        10.90625
+      ],
+      [
+        3,
+        10.13075,
+        10.2483
+      ],
+      [
+        3,
+        10.105,
+        10.26775
+      ]
+    ],
+    [
+      "free-5",
+      72,
+      159,
+      [
+        1,
+        11.0093,
+        11.0857
+      ],
+      [
+        1,
+        9.9745,
+        10.1037
+      ],
+      [
+        1,
+        9.99505,
+        10.15755
+      ]
+    ],
+    [
+      "free-6",
+      0,
+      31,
+      [
+        3,
+        11.23155,
+        11.3369
+      ],
+      [
+        3,
+        10.4972,
+        10.64755
+      ],
+      [
+        3,
+        10.4165,
+        10.60725
+      ]
+    ],
+    [
+      "free-6",
+      24,
+      82,
+      [
+        1,
+        11.1012,
+        11.17625
+      ],
+      [
+        2,
+        10.32595,
+        10.46895
+      ],
+      [
+        2,
+        10.24075,
+        10.41605
+      ]
+    ],
+    [
+      "free-6",
+      48,
+      127,
+      [
+        2,
+        10.69875,
+        10.77775
+      ],
+      [
+        2,
+        10.3545,
+        10.4711
+      ],
+      [
+        2,
+        10.1158,
+        10.27695
+      ]
+    ],
+    [
+      "free-6",
+      72,
+      170,
+      [
+        1,
+        10.7414,
+        10.8111
+      ],
+      [
+        1,
+        10.13895,
+        10.2461
+      ],
+      [
+        1,
+        9.95715,
+        10.10885
+      ]
+    ],
+    [
+      "free-7",
+      0,
+      29,
+      [
+        2,
+        10.85755,
+        10.93445
+      ],
+      [
+        2,
+        10.31705,
+        10.44005
+      ],
+      [
+        3,
+        9.93975,
+        10.1029
+      ]
+    ],
+    [
+      "free-7",
+      24,
+      73,
+      [
+        1,
+        11.20095,
+        11.2688
+      ],
+      [
+        2,
+        10.4911,
+        10.6024
+      ],
+      [
+        2,
+        10.50475,
+        10.68725
+      ]
+    ],
+    [
+      "free-7",
+      48,
+      114,
+      [
+        1,
+        11.23185,
+        11.3
+      ],
+      [
+        1,
+        10.52305,
+        10.63525
+      ],
+      [
+        1,
+        10.42085,
+        10.61235
+      ]
+    ],
+    [
+      "free-7",
+      72,
+      160,
+      [
+        3,
+        10.8758,
+        10.94635
+      ],
+      [
+        3,
+        10.1129,
+        10.229
+      ],
+      [
+        3,
+        9.9881,
+        10.14095
+      ]
+    ],
+    [
+      "free-8",
+      0,
+      28,
+      [
+        3,
+        10.8465,
+        10.91675
+      ],
+      [
+        3,
+        9.98515,
+        10.10925
+      ],
+      [
+        3,
+        9.95355,
+        10.1319
+      ]
+    ],
+    [
+      "free-8",
+      24,
+      70,
+      [
+        2,
+        10.73855,
+        10.8151
+      ],
+      [
+        2,
+        10.1047,
+        10.219
+      ],
+      [
+        3,
+        9.98655,
+        10.151
+      ]
+    ],
+    [
+      "free-8",
+      48,
+      121,
+      [
+        3,
+        10.85665,
+        10.9293
+      ],
+      [
+        3,
+        10.16515,
+        10.31785
+      ],
+      [
+        3,
+        9.97965,
+        10.13285
+      ]
+    ],
+    [
+      "free-8",
+      72,
+      165,
+      [
+        2,
+        11.0398,
+        11.10695
+      ],
+      [
+        2,
+        10.2282,
+        10.34755
+      ],
+      [
+        3,
+        10.35705,
+        10.5184
+      ]
+    ]
+  ],
+  "difference_columns": [
+    "prompt",
+    "round",
+    "batch_rows",
+    "node",
+    "scalar_argmax",
+    "packed_argmax",
+    "node_supplied_selected_bonus"
+  ],
+  "unique_node_differences": [
+    [
+      "free-4",
+      72,
+      7,
+      "second_1",
+      48460,
+      42031,
+      false
+    ],
+    [
+      "free-5",
+      24,
+      5,
+      "first_3",
+      22841,
+      40700,
+      true
+    ],
+    [
+      "free-5",
+      24,
+      5,
+      "second_1",
+      148724,
+      75452,
+      false
+    ],
+    [
+      "free-6",
+      48,
+      5,
+      "first_2",
+      95690,
+      44107,
+      false
+    ],
+    [
+      "free-7",
+      0,
+      5,
+      "first_3",
+      240100,
+      237903,
+      false
+    ],
+    [
+      "free-7",
+      0,
+      7,
+      "first_3",
+      240100,
+      237903,
+      false
+    ],
+    [
+      "free-7",
+      24,
+      5,
+      "first_2",
+      19735,
+      74909,
+      true
+    ]
+  ],
+  "full_replay": {
+    "fixture": {
+      "file": "gguf-branch-cases-full.txt.gz",
+      "sha256_decompressed_utf8_lf": "573302cb164bab994a175cc157452fa2ba9e70031c5d3305eb289a74f778108c"
+    },
+    "scope": "Same packed verifier and exclusions as the 20-state measurement. All 696 eligible original states of five responses replayed at three widths. Each of six timings is a repeated measurement of the very same state, not an independent sample of generated text. No confidence interval is inferred.",
+    "comparison": "Packed versus an independently decoded serial oracle from b13077. Six repeats agree in every ID within each state and width, and the oracle is identical across widths. The separate recorded-continuation comparison uses exact IDs returned by the original llmash API at this same prefix and only scores complete available continuations.",
+    "by_target_batch_rows": {
+      "3": {
+        "states": 696,
+        "timed_calls": 4176,
+        "committed_once_per_state": 1268,
+        "committed_over_timed_calls": 7608,
+        "median_decode_sync_ms": 10.87965,
+        "median_with_argmax_ms": 10.9527,
+        "summed_decode_sync_s": 45.6574252,
+        "summed_with_argmax_s": 45.9520002,
+        "target_verify_only_committed_ids_per_s": 165.5641,
+        "scalar_committed_once_per_state": 1269,
+        "recorded_api_advance_once_per_state": 1271,
+        "matching_unique_nodes": 2060,
+        "unique_nodes": 2088,
+        "states_matching_scalar_selected_ranks": 692,
+        "states_matching_scalar_committed_ids": 683,
+        "states_with_complete_recorded_continuation": 696,
+        "states_matching_recorded_committed_ids": 679
+      },
+      "5": {
+        "states": 696,
+        "timed_calls": 4176,
+        "committed_once_per_state": 1397,
+        "committed_over_timed_calls": 8382,
+        "median_decode_sync_ms": 10.183,
+        "median_with_argmax_ms": 10.2978,
+        "summed_decode_sync_s": 42.8238155,
+        "summed_with_argmax_s": 43.3079441,
+        "target_verify_only_committed_ids_per_s": 193.5442,
+        "scalar_committed_once_per_state": 1394,
+        "recorded_api_advance_once_per_state": 1395,
+        "matching_unique_nodes": 3438,
+        "unique_nodes": 3480,
+        "states_matching_scalar_selected_ranks": 688,
+        "states_matching_scalar_committed_ids": 680,
+        "states_with_complete_recorded_continuation": 696,
+        "states_matching_recorded_committed_ids": 685
+      },
+      "7": {
+        "states": 696,
+        "timed_calls": 4176,
+        "committed_once_per_state": 1448,
+        "committed_over_timed_calls": 8688,
+        "median_decode_sync_ms": 10.0337,
+        "median_with_argmax_ms": 10.19345,
+        "summed_decode_sync_s": 42.3137954,
+        "summed_with_argmax_s": 42.9862197,
+        "target_verify_only_committed_ids_per_s": 202.1113,
+        "scalar_committed_once_per_state": 1450,
+        "recorded_api_advance_once_per_state": 1450,
+        "matching_unique_nodes": 4822,
+        "unique_nodes": 4872,
+        "states_matching_scalar_selected_ranks": 689,
+        "states_matching_scalar_committed_ids": 681,
+        "states_with_complete_recorded_continuation": 696,
+        "states_matching_recorded_committed_ids": 683
+      }
+    },
+    "per_prompt_width_order": [
+      3,
+      5,
+      7
+    ],
+    "per_prompt_columns": [
+      "states",
+      "timed_calls",
+      "committed_once_per_state",
+      "committed_over_timed_calls",
+      "median_decode_sync_ms",
+      "median_with_argmax_ms",
+      "summed_decode_sync_s",
+      "summed_with_argmax_s",
+      "target_verify_only_committed_ids_per_s",
+      "scalar_committed_once_per_state",
+      "recorded_api_advance_once_per_state",
+      "matching_unique_nodes",
+      "unique_nodes",
+      "states_matching_scalar_selected_ranks",
+      "states_matching_scalar_committed_ids",
+      "states_with_complete_recorded_continuation",
+      "states_matching_recorded_committed_ids"
+    ],
+    "by_prompt": {
+      "free-4": [
+        [
+          136,
+          816,
+          254,
+          1524,
+          10.85915,
+          10.9323,
+          8.9013806,
+          8.9590765,
+          170.1068,
+          254,
+          254,
+          405,
+          408,
+          136,
+          135,
+          136,
+          135
+        ],
+        [
+          136,
+          816,
+          269,
+          1614,
+          10.176,
+          10.2941,
+          8.370458,
+          8.4654899,
+          190.6564,
+          267,
+          267,
+          672,
+          680,
+          134,
+          134,
+          136,
+          134
+        ],
+        [
+          136,
+          816,
+          275,
+          1650,
+          10.03895,
+          10.2006,
+          8.2708308,
+          8.4040679,
+          196.3335,
+          275,
+          275,
+          943,
+          952,
+          136,
+          134,
+          136,
+          134
+        ]
+      ],
+      "free-5": [
+        [
+          145,
+          870,
+          252,
+          1512,
+          10.88605,
+          10.9588,
+          9.5141281,
+          9.5755579,
+          157.902,
+          251,
+          254,
+          425,
+          435,
+          143,
+          141,
+          145,
+          139
+        ],
+        [
+          145,
+          870,
+          278,
+          1668,
+          10.1696,
+          10.2862,
+          8.9200744,
+          9.0204495,
+          184.9132,
+          275,
+          277,
+          712,
+          725,
+          143,
+          138,
+          145,
+          141
+        ],
+        [
+          145,
+          870,
+          289,
+          1734,
+          10.0337,
+          10.19435,
+          8.8130136,
+          8.953092,
+          193.6761,
+          289,
+          292,
+          1004,
+          1015,
+          144,
+          141,
+          145,
+          140
+        ]
+      ],
+      "free-6": [
+        [
+          134,
+          804,
+          254,
+          1524,
+          10.885,
+          10.95945,
+          8.8022707,
+          8.8591624,
+          172.0253,
+          254,
+          254,
+          398,
+          402,
+          134,
+          131,
+          134,
+          129
+        ],
+        [
+          134,
+          804,
+          285,
+          1710,
+          10.1869,
+          10.3018,
+          8.2522621,
+          8.3452679,
+          204.9065,
+          286,
+          286,
+          662,
+          670,
+          133,
+          132,
+          134,
+          132
+        ],
+        [
+          134,
+          804,
+          297,
+          1782,
+          10.0329,
+          10.19085,
+          8.1493853,
+          8.2778169,
+          215.2742,
+          297,
+          297,
+          931,
+          938,
+          132,
+          131,
+          134,
+          132
+        ]
+      ],
+      "free-7": [
+        [
+          138,
+          828,
+          254,
+          1524,
+          10.87835,
+          10.9474,
+          9.0512689,
+          9.1094155,
+          167.2994,
+          255,
+          255,
+          409,
+          414,
+          137,
+          135,
+          138,
+          135
+        ],
+        [
+          138,
+          828,
+          281,
+          1686,
+          10.189,
+          10.306,
+          8.491201,
+          8.5875086,
+          196.3317,
+          282,
+          282,
+          685,
+          690,
+          137,
+          136,
+          138,
+          136
+        ],
+        [
+          138,
+          828,
+          290,
+          1740,
+          10.02995,
+          10.1898,
+          8.3877141,
+          8.5206249,
+          204.2104,
+          291,
+          290,
+          953,
+          966,
+          136,
+          134,
+          138,
+          136
+        ]
+      ],
+      "free-8": [
+        [
+          143,
+          858,
+          254,
+          1524,
+          10.8943,
+          10.9666,
+          9.3883769,
+          9.4487879,
+          161.2905,
+          255,
+          254,
+          423,
+          429,
+          142,
+          141,
+          143,
+          141
+        ],
+        [
+          143,
+          858,
+          284,
+          1704,
+          10.18285,
+          10.2985,
+          8.78982,
+          8.8892282,
+          191.6927,
+          284,
+          283,
+          707,
+          715,
+          141,
+          140,
+          143,
+          142
+        ],
+        [
+          143,
+          858,
+          297,
+          1782,
+          10.0303,
+          10.188,
+          8.6928516,
+          8.830618,
+          201.7979,
+          298,
+          296,
+          991,
+          1001,
+          141,
+          141,
+          143,
+          141
+        ]
+      ]
+    }
+  },
+  "gpu_argmax_twenty": {
+    "scope": "Same fixed twenty states, with independent scalar CPU oracle. Six timed calls per state and width plus two warm-up calls. One CPU and one GPU mode run, no delay-control repetition across processes.",
+    "matched_steps": 360,
+    "matching_timed_node_ids": 1800,
+    "host_sample_buffers": "Each of 2400 packed node outputs, including warm-ups, returned a valid sampled ID and zero sampled logits, probabilities and candidate counts through the b13077 API. Bus traffic was not measured.",
+    "widths": {
+      "3": {
+        "cpu_argmax": {
+          "with_argmax_ms": 10.9132,
+          "sync_ms": 10.84365
+        },
+        "gpu_argmax": {
+          "with_argmax_ms": 10.81675,
+          "sync_ms": 10.81315
+        }
+      },
+      "5": {
+        "cpu_argmax": {
+          "with_argmax_ms": 10.23565,
+          "sync_ms": 10.11855
+        },
+        "gpu_argmax": {
+          "with_argmax_ms": 10.12635,
+          "sync_ms": 10.1225
+        }
+      },
+      "7": {
+        "cpu_argmax": {
+          "with_argmax_ms": 10.1603,
+          "sync_ms": 9.9721
+        },
+        "gpu_argmax": {
+          "with_argmax_ms": 10.0607,
+          "sync_ms": 10.05705
+        }
+      }
+    }
+  },
+  "gpu_argmax_full": {
+    "scope": "Same fixed target states and scalar oracle for the two methods. CPU mode reads logits and takes argmax on the host. GPU mode returns a single backend-sampled ID per packed row. Each mode ran once, with two warm-ups and six timed calls per state and width; replicates time the same states.",
+    "fixture_sha256_utf8_lf": "573302cb164bab994a175cc157452fa2ba9e70031c5d3305eb289a74f778108c",
+    "states": 696,
+    "matched_call_keys": 12528,
+    "non_time_columns_compared": 26,
+    "non_time_cells_compared": 325728,
+    "non_time_differences_by_column": {},
+    "different_non_time_cells": 0,
+    "timed_packed_node_ids": 62640,
+    "different_packed_node_ids": 0,
+    "host_sample_buffer_checks": {
+      "outputs_including_warmups": 83520,
+      "condition": "Valid sampled token ID and zero sampled logit, probability and candidate counts. The probe did not measure bus bytes."
+    },
+    "timing": "Verify-only committed IDs/s divides the sum over all timed calls by summed with-argmax seconds. The GPU synchronization interval includes its argmax. Draft generation, live state maintenance and HTTP are excluded as in full_replay.",
+    "by_target_batch_rows": {
+      "3": {
+        "timed_call_keys": 4176,
+        "different_non_time_rows": 0,
+        "different_non_time_cells": 0,
+        "timed_packed_node_ids": 12528,
+        "different_packed_node_ids": 0,
+        "different_selected_paths_or_bonus": 0,
+        "cpu_argmax": {
+          "median_sync_ms": 10.87965,
+          "median_with_argmax_ms": 10.9527,
+          "summed_sync_s": 45.6574252,
+          "summed_with_argmax_s": 45.9520002,
+          "committed_ids_over_timed_calls": 7608,
+          "verify_only_committed_ids_per_s": 165.5641
+        },
+        "gpu_argmax": {
+          "median_sync_ms": 10.91545,
+          "median_with_argmax_ms": 10.9183,
+          "summed_sync_s": 45.8390683,
+          "summed_with_argmax_s": 45.8489232,
+          "committed_ids_over_timed_calls": 7608,
+          "verify_only_committed_ids_per_s": 165.9363
+        }
+      },
+      "5": {
+        "timed_call_keys": 4176,
+        "different_non_time_rows": 0,
+        "different_non_time_cells": 0,
+        "timed_packed_node_ids": 20880,
+        "different_packed_node_ids": 0,
+        "different_selected_paths_or_bonus": 0,
+        "cpu_argmax": {
+          "median_sync_ms": 10.183,
+          "median_with_argmax_ms": 10.2978,
+          "summed_sync_s": 42.8238155,
+          "summed_with_argmax_s": 43.3079441,
+          "committed_ids_over_timed_calls": 8382,
+          "verify_only_committed_ids_per_s": 193.5442
+        },
+        "gpu_argmax": {
+          "median_sync_ms": 10.1976,
+          "median_with_argmax_ms": 10.1996,
+          "summed_sync_s": 42.9207267,
+          "summed_with_argmax_s": 42.9315783,
+          "committed_ids_over_timed_calls": 8382,
+          "verify_only_committed_ids_per_s": 195.2409
+        }
+      },
+      "7": {
+        "timed_call_keys": 4176,
+        "different_non_time_rows": 0,
+        "different_non_time_cells": 0,
+        "timed_packed_node_ids": 29232,
+        "different_packed_node_ids": 0,
+        "different_selected_paths_or_bonus": 0,
+        "cpu_argmax": {
+          "median_sync_ms": 10.0337,
+          "median_with_argmax_ms": 10.19345,
+          "summed_sync_s": 42.3137954,
+          "summed_with_argmax_s": 42.9862197,
+          "committed_ids_over_timed_calls": 8688,
+          "verify_only_committed_ids_per_s": 202.1113
+        },
+        "gpu_argmax": {
+          "median_sync_ms": 10.09225,
+          "median_with_argmax_ms": 10.09525,
+          "summed_sync_s": 42.564754,
+          "summed_with_argmax_s": 42.5772547,
+          "committed_ids_over_timed_calls": 8688,
+          "verify_only_committed_ids_per_s": 204.0526
+        }
+      }
+    }
+  }
+}
