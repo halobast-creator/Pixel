@@ -826,5 +826,15 @@
         "6d6d9df50f2ddb2df45bad6ac8c41ce7ff9ce84e0d26a19cfab6f23fec68c0b3": 10
       }
     }
+  },
+  "browser_chat": {
+    "browser": "Chrome",
+    "runtime_context": 131072,
+    "model": "huihui-gemma-4-e4b",
+    "question": "日本の首都はどこですか。都市名だけで答えてください。",
+    "displayed_answer": "東京",
+    "completion_tokens": 2,
+    "chat_http_status": 200,
+    "optional_tools_http_status": 403
   }
 }
