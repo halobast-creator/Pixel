@@ -1,0 +1,3 @@
+build_pixel_lookup.py text eol=lf
+pixel-lookup-seeds.json text eol=lf
+pixel.ngram binary

@@ -1,0 +1,830 @@
+{
+  "hardware": "NVIDIA GeForce RTX 5060 8 GB, Windows x64",
+  "server_build": "llmash v0.6.2a build 789 e70817ac1 CUDA 13; one 131072-token slot; no context shift",
+  "model_sha256": "64434f2da081f912729e5c4732def7303eb5244d3fee493b9675bc4e9af52d4c",
+  "lookup_sha256": "a6745dc065f5046b19adcf060385ec563ff391cf457c69f7a9bdeb2278ea0892",
+  "assistant_sha256": "803c825947a0c59241f6c45113da955114b4dc455ed6d9ab2ff508cf6be84c57",
+  "specification": {
+    "kv": "f16",
+    "batch": 2048,
+    "microbatch": 512,
+    "flash_attention": true,
+    "draft_max": 2,
+    "temperature": 0,
+    "seed": 42
+  },
+  "speed_definition": "Server decode tok/s = (predicted_n - 1) * 1000 / predicted_ms. Wall includes request handling, prompt and decode. GPU samples are system-wide.",
+  "free_generation": [
+    {
+      "name": "long-free-target-f16-u512",
+      "startup_s": 3.4515516998944804,
+      "slot_ctx": 131072,
+      "input_sha256": "da793a8b65f37ec15255acf7af811451aa3ce80b17d9955c3865d8882526230f",
+      "input_len": 130560,
+      "before_gpu_mib": 1330,
+      "peak_observed_gpu_mib": 6975,
+      "peak_working_set_mib": 10113.91,
+      "observed_peak_private_commit_mib": 11025.44,
+      "short_chat": {
+        "count": 3,
+        "decode_tps_median": 113.56591632997714,
+        "wall_tps": 111.74605406519618,
+        "generated": 768,
+        "draft_n": 0,
+        "accepted": 0,
+        "sha256": [
+          "9251c0c1819632a260a9dbfa2c1bf1820da920af0058047510bb2ae697683e20",
+          "5460e18233f2e12a2f6d230af549d584acdd355da936c21c9fa5173cf04404c6",
+          "16da27dab293aa1164b5c7393eee8f92e32d45debf925bc324ed09ea936db605"
+        ]
+      },
+      "long": [
+        {
+          "kind": "prime",
+          "cache_n": 0,
+          "prompt_n": 130560,
+          "prompt_ms": 68789.82,
+          "prompt_tps": 1897.9552497738762,
+          "predicted_n": 1,
+          "predicted_ms": 0.001,
+          "normalized_tps": null,
+          "draft_n": 0,
+          "accepted": 0,
+          "wall_s": 68.85916840005666,
+          "sha256": "76a71fbef8a8339fcbcaff8c9aadfb85c834bc3cc0c07069a5ebb2eea3d90d68",
+          "truncated": false
+        },
+        {
+          "kind": "warm1",
+          "cache_n": 130559,
+          "prompt_n": 1,
+          "prompt_ms": 34.561,
+          "prompt_tps": 28.93434796446862,
+          "predicted_n": 256,
+          "predicted_ms": 4533.019,
+          "normalized_tps": 56.253900546192284,
+          "draft_n": 0,
+          "accepted": 0,
+          "wall_s": 4.616289800032973,
+          "sha256": "c6f677c2c0401a1cdc7666b1bc5c71c87110bdc140e0efc7f64f1f7d7b02e4e2",
+          "truncated": false
+        },
+        {
+          "kind": "warm2",
+          "cache_n": 130559,
+          "prompt_n": 1,
+          "prompt_ms": 34.816,
+          "prompt_tps": 28.722426470588232,
+          "predicted_n": 256,
+          "predicted_ms": 4523.606,
+          "normalized_tps": 56.37095715232494,
+          "draft_n": 0,
+          "accepted": 0,
+          "wall_s": 4.6037484999978915,
+          "sha256": "c6f677c2c0401a1cdc7666b1bc5c71c87110bdc140e0efc7f64f1f7d7b02e4e2",
+          "truncated": false
+        }
+      ],
+      "short_runs": [
+        {
+          "prompt": "冬に部屋の窓の内側へ水滴がつく理由を、中学生に伝わる例を添えて説明してください。",
+          "decode_tok_s": 112.93424879459297,
+          "wall_s": 2.3214522999478504,
+          "generated": 256
+        },
+        {
+          "prompt": "初めて地域の読書会を開く人に、参加者が発言しやすくなる進行の工夫を具体的に説明してください。",
+          "decode_tok_s": 113.56591632997714,
+          "wall_s": 2.269301400054246,
+          "generated": 256
+        },
+        {
+          "prompt": "古い駅の忘れ物箱に、明日の日付のはがきが入っていました。この場面から短い物語を書いてください。",
+          "decode_tok_s": 113.71191821303726,
+          "wall_s": 2.281972200027667,
+          "generated": 256
+        }
+      ]
+    },
+    {
+      "name": "long-free-empty-f16-u512",
+      "startup_s": 3.8540855000028387,
+      "slot_ctx": 131072,
+      "input_sha256": "da793a8b65f37ec15255acf7af811451aa3ce80b17d9955c3865d8882526230f",
+      "input_len": 130560,
+      "before_gpu_mib": 1330,
+      "peak_observed_gpu_mib": 7399,
+      "peak_working_set_mib": 10531.37,
+      "observed_peak_private_commit_mib": 11672.11,
+      "short_chat": {
+        "count": 3,
+        "decode_tps_median": 162.37001643439262,
+        "wall_tps": 162.06349026794425,
+        "generated": 768,
+        "draft_n": 884,
+        "accepted": 327,
+        "sha256": [
+          "7917782ae7b848f2cbbdf689075781f4253a0b88ec1cd620893d16a6f596baf7",
+          "6edc1b9b242b2d702a518585f5c18193c218683bcccb81a92288dd4fbf870a44",
+          "42157d13b44cce0f636d91185280dd407a909eafa14c06e3e6e6c9e76ed301d9"
+        ]
+      },
+      "long": [
+        {
+          "kind": "prime",
+          "cache_n": 0,
+          "prompt_n": 130560,
+          "prompt_ms": 69528.167,
+          "prompt_tps": 1877.800115167713,
+          "predicted_n": 1,
+          "predicted_ms": 0.001,
+          "normalized_tps": null,
+          "draft_n": 0,
+          "accepted": 0,
+          "wall_s": 69.58819579996634,
+          "sha256": "76a71fbef8a8339fcbcaff8c9aadfb85c834bc3cc0c07069a5ebb2eea3d90d68",
+          "truncated": false
+        },
+        {
+          "kind": "warm1",
+          "cache_n": 130559,
+          "prompt_n": 1,
+          "prompt_ms": 34.831,
+          "prompt_tps": 28.71005713301369,
+          "predicted_n": 256,
+          "predicted_ms": 3328.243,
+          "normalized_tps": 76.61700182348464,
+          "draft_n": 319,
+          "accepted": 108,
+          "wall_s": 3.4120741999940947,
+          "sha256": "e3ed4afa752a7917a3c44a30d9228ad3f8f9417c93acbde1f185b4d134bdeae3",
+          "truncated": false
+        },
+        {
+          "kind": "warm2",
+          "cache_n": 130559,
+          "prompt_n": 1,
+          "prompt_ms": 35.062,
+          "prompt_tps": 28.52090582396897,
+          "predicted_n": 256,
+          "predicted_ms": 3155.417,
+          "normalized_tps": 80.81340754645107,
+          "draft_n": 315,
+          "accepted": 112,
+          "wall_s": 3.2506355000659823,
+          "sha256": "c6f677c2c0401a1cdc7666b1bc5c71c87110bdc140e0efc7f64f1f7d7b02e4e2",
+          "truncated": false
+        }
+      ],
+      "short_runs": [
+        {
+          "prompt": "冬に部屋の窓の内側へ水滴がつく理由を、中学生に伝わる例を添えて説明してください。",
+          "decode_tok_s": 162.37001643439262,
+          "wall_s": 1.6320979000302032,
+          "generated": 256
+        },
+        {
+          "prompt": "初めて地域の読書会を開く人に、参加者が発言しやすくなる進行の工夫を具体的に説明してください。",
+          "decode_tok_s": 182.75194326233,
+          "wall_s": 1.444238799973391,
+          "generated": 256
+        },
+        {
+          "prompt": "古い駅の忘れ物箱に、明日の日付のはがきが入っていました。この場面から短い物語を書いてください。",
+          "decode_tok_s": 156.1519266392125,
+          "wall_s": 1.6625468001002446,
+          "generated": 256
+        }
+      ]
+    },
+    {
+      "name": "long-free-pixel-f16-u512",
+      "startup_s": 3.845160400029272,
+      "slot_ctx": 131072,
+      "input_sha256": "da793a8b65f37ec15255acf7af811451aa3ce80b17d9955c3865d8882526230f",
+      "input_len": 130560,
+      "before_gpu_mib": 1385,
+      "peak_observed_gpu_mib": 7199,
+      "peak_working_set_mib": 10560.72,
+      "observed_peak_private_commit_mib": 11708.03,
+      "short_chat": {
+        "count": 3,
+        "decode_tps_median": 158.05984331620706,
+        "wall_tps": 155.57065077280976,
+        "generated": 768,
+        "draft_n": 905,
+        "accepted": 323,
+        "sha256": [
+          "7917782ae7b848f2cbbdf689075781f4253a0b88ec1cd620893d16a6f596baf7",
+          "6edc1b9b242b2d702a518585f5c18193c218683bcccb81a92288dd4fbf870a44",
+          "bb7fbb89327f853044a5253ea35deeda391993639d4434394ef62daae4393c16"
+        ]
+      },
+      "long": [
+        {
+          "kind": "prime",
+          "cache_n": 0,
+          "prompt_n": 130560,
+          "prompt_ms": 71278.073,
+          "prompt_tps": 1831.6993502335563,
+          "predicted_n": 1,
+          "predicted_ms": 0.001,
+          "normalized_tps": null,
+          "draft_n": 0,
+          "accepted": 0,
+          "wall_s": 71.32419569999911,
+          "sha256": "76a71fbef8a8339fcbcaff8c9aadfb85c834bc3cc0c07069a5ebb2eea3d90d68",
+          "truncated": false
+        },
+        {
+          "kind": "warm1",
+          "cache_n": 130559,
+          "prompt_n": 1,
+          "prompt_ms": 35.177,
+          "prompt_tps": 28.427665804360803,
+          "predicted_n": 256,
+          "predicted_ms": 3317.63,
+          "normalized_tps": 76.86209734057142,
+          "draft_n": 319,
+          "accepted": 108,
+          "wall_s": 3.400202399934642,
+          "sha256": "e3ed4afa752a7917a3c44a30d9228ad3f8f9417c93acbde1f185b4d134bdeae3",
+          "truncated": false
+        },
+        {
+          "kind": "warm2",
+          "cache_n": 130559,
+          "prompt_n": 1,
+          "prompt_ms": 35.473,
+          "prompt_tps": 28.190454712034505,
+          "predicted_n": 256,
+          "predicted_ms": 3154.033,
+          "normalized_tps": 80.84886873409378,
+          "draft_n": 315,
+          "accepted": 112,
+          "wall_s": 3.2713771999115124,
+          "sha256": "c6f677c2c0401a1cdc7666b1bc5c71c87110bdc140e0efc7f64f1f7d7b02e4e2",
+          "truncated": false
+        }
+      ],
+      "short_runs": [
+        {
+          "prompt": "冬に部屋の窓の内側へ水滴がつく理由を、中学生に伝わる例を添えて説明してください。",
+          "decode_tok_s": 158.05984331620706,
+          "wall_s": 1.6792947999201715,
+          "generated": 256
+        },
+        {
+          "prompt": "初めて地域の読書会を開く人に、参加者が発言しやすくなる進行の工夫を具体的に説明してください。",
+          "decode_tok_s": 169.8909300229253,
+          "wall_s": 1.5466796000255272,
+          "generated": 256
+        },
+        {
+          "prompt": "古い駅の忘れ物箱に、明日の日付のはがきが入っていました。この場面から短い物語を書いてください。",
+          "decode_tok_s": 153.80272719376973,
+          "wall_s": 1.7106893999734893,
+          "generated": 256
+        }
+      ]
+    }
+  ],
+  "compressed_kv_retrieval": [
+    {
+      "run": "cold",
+      "wall_s": 79.11587019998115,
+      "content": "KITE-4827",
+      "matched": true,
+      "truncated": false,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 130944,
+        "prompt_ms": 78829.484,
+        "prompt_per_token_ms": 0.6020091336754643,
+        "prompt_per_second": 1661.104365468129,
+        "predicted_n": 8,
+        "predicted_ms": 221.442,
+        "predicted_per_token_ms": 31.63457142857143,
+        "predicted_per_second": 31.610986172451472,
+        "draft_n": 14,
+        "draft_n_accepted": 3
+      },
+      "tokens_predicted": 8
+    },
+    {
+      "run": "warm",
+      "wall_s": 0.26917599991429597,
+      "content": "KITE-4827",
+      "matched": true,
+      "truncated": false,
+      "timings": {
+        "cache_n": 130943,
+        "prompt_n": 1,
+        "prompt_ms": 49.521,
+        "prompt_per_token_ms": 49.521,
+        "prompt_per_second": 20.19345328244583,
+        "predicted_n": 8,
+        "predicted_ms": 171.907,
+        "predicted_per_token_ms": 24.558142857142858,
+        "predicted_per_second": 40.7196914610807,
+        "draft_n": 14,
+        "draft_n_accepted": 3
+      },
+      "tokens_predicted": 8
+    },
+    {
+      "run": "edited",
+      "wall_s": 0.29772250005044043,
+      "content": "KITE-4827",
+      "matched": true,
+      "truncated": false,
+      "timings": {
+        "cache_n": 130922,
+        "prompt_n": 17,
+        "prompt_ms": 82.565,
+        "prompt_per_token_ms": 4.856764705882353,
+        "prompt_per_second": 205.89838309210924,
+        "predicted_n": 8,
+        "predicted_ms": 168.393,
+        "predicted_per_token_ms": 24.056142857142856,
+        "predicted_per_second": 41.569423907169536,
+        "draft_n": 14,
+        "draft_n_accepted": 3
+      },
+      "tokens_predicted": 8
+    }
+  ],
+  "compressed_kv_retrieval_settings": {
+    "kv": "q4_0",
+    "batch": 1024,
+    "microbatch": 256,
+    "context": 131072,
+    "prompt_tokens": 130944,
+    "system_gpu_peak_mib": 6460
+  },
+  "compressed_kv_short_chats": {
+    "kv": "q4_0 (target and draft)",
+    "batch": 1024,
+    "microbatch": 256,
+    "runs": [
+      {
+        "question": "冬に部屋の窓の内側へ水滴がつく理由を、中学生に伝わる例を添えて説明してください。",
+        "decode_tok_s": 99.59513600789887,
+        "wall_s": 2.645586100057699,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 36,
+          "prompt_ms": 63.471,
+          "prompt_per_token_ms": 1.7630833333333333,
+          "prompt_per_second": 567.1881646736306,
+          "predicted_n": 256,
+          "predicted_ms": 2560.366,
+          "predicted_per_token_ms": 10.040650980392156,
+          "predicted_per_second": 99.59513600789887,
+          "draft_n": 105,
+          "draft_n_accepted": 0
+        }
+      },
+      {
+        "question": "初めて地域の読書会を開く人に、参加者が発言しやすくなる進行の工夫を具体的に説明してください。",
+        "decode_tok_s": 102.67494401195701,
+        "wall_s": 2.53519339999184,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 34,
+          "prompt_ms": 24.966,
+          "prompt_per_token_ms": 0.7342941176470589,
+          "prompt_per_second": 1361.852118881679,
+          "predicted_n": 256,
+          "predicted_ms": 2483.566,
+          "predicted_per_token_ms": 9.739474509803921,
+          "predicted_per_second": 102.67494401195701,
+          "draft_n": 108,
+          "draft_n_accepted": 1
+        }
+      },
+      {
+        "question": "古い駅の忘れ物箱に、明日の日付のはがきが入っていました。この場面から短い物語を書いてください。",
+        "decode_tok_s": 101.69941720251624,
+        "wall_s": 2.5524250000016764,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 34,
+          "prompt_ms": 30.752,
+          "prompt_per_token_ms": 0.9044705882352941,
+          "prompt_per_second": 1105.6191467221645,
+          "predicted_n": 256,
+          "predicted_ms": 2507.389,
+          "predicted_per_token_ms": 9.832898039215687,
+          "predicted_per_second": 101.69941720251624,
+          "draft_n": 105,
+          "draft_n_accepted": 1
+        }
+      }
+    ]
+  },
+  "distribution_chat_api": {
+    "slot_tokens": 131072,
+    "document_seed": 71639,
+    "document_records": 6443,
+    "document_sha256": "940af4acf1933c012ff122df552c3c1acba55ad8f527394ed2493b9d9c056464",
+    "runs": [
+      {
+        "question": "原簿の登録番号だけを半角で答えてください。",
+        "expected": "FUJI-589862",
+        "answer": "FUJI-589862",
+        "exact": true,
+        "prompt_tokens": 130942,
+        "computed": 130942,
+        "cached": 0,
+        "generated": 10,
+        "wall_seconds": 68.89128380001057,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 130942,
+          "prompt_ms": 68760.449,
+          "prompt_per_token_ms": 0.5251214201707626,
+          "prompt_per_second": 1904.3214799251823,
+          "predicted_n": 10,
+          "predicted_ms": 98.878,
+          "predicted_per_token_ms": 10.986444444444444,
+          "predicted_per_second": 91.02125852060114,
+          "draft_n": 10,
+          "draft_n_accepted": 7
+        },
+        "finish_reason": "stop"
+      },
+      {
+        "question": "控えの登録番号だけを半角で答えてください。",
+        "expected": "SORA-274381",
+        "answer": "SORA-274381",
+        "exact": true,
+        "prompt_tokens": 130941,
+        "computed": 18,
+        "cached": 130923,
+        "generated": 10,
+        "wall_seconds": 0.14290830004028976,
+        "timings": {
+          "cache_n": 130923,
+          "prompt_n": 18,
+          "prompt_ms": 51.53,
+          "prompt_per_token_ms": 2.8627777777777776,
+          "prompt_per_second": 349.3110809237337,
+          "predicted_n": 10,
+          "predicted_ms": 56.804,
+          "predicted_per_token_ms": 6.311555555555556,
+          "predicted_per_second": 158.4395465108091,
+          "draft_n": 10,
+          "draft_n_accepted": 7
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "boundary": [
+      {
+        "input_tokens": 131039,
+        "tokens_evaluated": 131039,
+        "output_tokens": 32,
+        "answer": "## 倉庫点検記録の引き継ぎ手順\n\nこの度は、膨大な倉庫点検記録の引き継ぎ、お疲れ様です。\n\n",
+        "truncated": false,
+        "stop_type": "limit",
+        "wall_seconds": 0.6470941000152379,
+        "timings": {
+          "cache_n": 130922,
+          "prompt_n": 117,
+          "prompt_ms": 123.478,
+          "prompt_per_token_ms": 1.0553675213675213,
+          "prompt_per_second": 947.5372131067884,
+          "predicted_n": 32,
+          "predicted_ms": 465.77,
+          "predicted_per_token_ms": 15.024838709677418,
+          "predicted_per_second": 66.55645490263434,
+          "draft_n": 48,
+          "draft_n_accepted": 11
+        }
+      },
+      {
+        "input_tokens": 131040,
+        "tokens_evaluated": 131040,
+        "output_tokens": 32,
+        "answer": "## 倉庫点検記録の引き継ぎ手順\n\nこの度は、膨大な倉庫点検記録の引き継ぎ、お疲れ様です。\n\n",
+        "truncated": true,
+        "stop_type": "limit",
+        "wall_seconds": 0.5729524999624118,
+        "timings": {
+          "cache_n": 131013,
+          "prompt_n": 27,
+          "prompt_ms": 52.637,
+          "prompt_per_token_ms": 1.9495185185185184,
+          "prompt_per_second": 512.9471664418564,
+          "predicted_n": 32,
+          "predicted_ms": 453.001,
+          "predicted_per_token_ms": 14.612935483870967,
+          "predicted_per_second": 68.4325200165121,
+          "draft_n": 47,
+          "draft_n_accepted": 11
+        }
+      }
+    ]
+  },
+  "selected_museum_comparison": {
+    "purpose": "Deliberately selected, previously diagnosed Japanese sentence, 8 prompt + 24 output token IDs. No general speed estimate.",
+    "comparison": "Eight separate servers in ABBA BAAB order, with independent fixed English warmup and cache_prompt=false. Default -lv 3 for timed requests. Two additional -lv 4 processes provide per-method acceptance and are excluded from all time summaries. Each server receives one warmup plus one measurement.",
+    "latency": "decode = (predicted_n - 1) * 1000 / predicted_ms; HTTP wall includes prompt and all returned tokens. Server startup and warmup excluded.",
+    "settings": {
+      "context_capacity": 131072,
+      "n_parallel": 1,
+      "target_kv": "f16/f16",
+      "n_batch": 2048,
+      "n_ubatch": 512,
+      "spec_type": "ngram-cache,draft-mtp",
+      "assistant": "QAT Q4_0 centroids",
+      "draft_depth": 2,
+      "temperature": 0,
+      "seed": 42,
+      "reasoning": "off",
+      "flash_attn": "on",
+      "backend_sampling": true,
+      "prompt_tokens": [
+        2,
+        9266,
+        60494,
+        136887,
+        171425,
+        179135,
+        137451,
+        67079
+      ],
+      "warmup": "Write the next part of this simple sentence in English: The clouds drift"
+    },
+    "cache_sha256": "a6745dc065f5046b19adcf060385ec563ff391cf457c69f7a9bdeb2278ea0892",
+    "reference_sha256": "b30b112ac24d7ffcc7d570400090949222da6067f9f3704ac7b06aea17d65a2b",
+    "rows": [
+      {
+        "execution_order": 1,
+        "mode": "pixel",
+        "timing_sample": true,
+        "warm_output_sha256": "6d6d9df50f2ddb2df45bad6ac8c41ce7ff9ce84e0d26a19cfab6f23fec68c0b3",
+        "warm_returned_tokens": 12,
+        "output_sha256": "b30b112ac24d7ffcc7d570400090949222da6067f9f3704ac7b06aea17d65a2b",
+        "matches_4k_reference": true,
+        "wall_ms": 218.07279996573925,
+        "predicted_n": 24,
+        "predicted_ms": 179.476,
+        "draft_n": 39,
+        "draft_n_accepted": 9,
+        "normalized_decode_tps": 128.1508391094074
+      },
+      {
+        "execution_order": 2,
+        "mode": "empty",
+        "timing_sample": true,
+        "warm_output_sha256": "6d6d9df50f2ddb2df45bad6ac8c41ce7ff9ce84e0d26a19cfab6f23fec68c0b3",
+        "warm_returned_tokens": 12,
+        "output_sha256": "b30b112ac24d7ffcc7d570400090949222da6067f9f3704ac7b06aea17d65a2b",
+        "matches_4k_reference": true,
+        "wall_ms": 220.7144999410957,
+        "predicted_n": 24,
+        "predicted_ms": 167.794,
+        "draft_n": 30,
+        "draft_n_accepted": 8,
+        "normalized_decode_tps": 137.0728393148742
+      },
+      {
+        "execution_order": 3,
+        "mode": "empty",
+        "timing_sample": true,
+        "warm_output_sha256": "6d6d9df50f2ddb2df45bad6ac8c41ce7ff9ce84e0d26a19cfab6f23fec68c0b3",
+        "warm_returned_tokens": 12,
+        "output_sha256": "b30b112ac24d7ffcc7d570400090949222da6067f9f3704ac7b06aea17d65a2b",
+        "matches_4k_reference": true,
+        "wall_ms": 209.1184000018984,
+        "predicted_n": 24,
+        "predicted_ms": 156.034,
+        "draft_n": 30,
+        "draft_n_accepted": 8,
+        "normalized_decode_tps": 147.40377097299307
+      },
+      {
+        "execution_order": 4,
+        "mode": "pixel",
+        "timing_sample": true,
+        "warm_output_sha256": "6d6d9df50f2ddb2df45bad6ac8c41ce7ff9ce84e0d26a19cfab6f23fec68c0b3",
+        "warm_returned_tokens": 12,
+        "output_sha256": "b30b112ac24d7ffcc7d570400090949222da6067f9f3704ac7b06aea17d65a2b",
+        "matches_4k_reference": true,
+        "wall_ms": 236.29709996748716,
+        "predicted_n": 24,
+        "predicted_ms": 184.911,
+        "draft_n": 39,
+        "draft_n_accepted": 9,
+        "normalized_decode_tps": 124.3841631920221
+      },
+      {
+        "execution_order": 5,
+        "mode": "empty",
+        "timing_sample": true,
+        "warm_output_sha256": "6d6d9df50f2ddb2df45bad6ac8c41ce7ff9ce84e0d26a19cfab6f23fec68c0b3",
+        "warm_returned_tokens": 12,
+        "output_sha256": "b30b112ac24d7ffcc7d570400090949222da6067f9f3704ac7b06aea17d65a2b",
+        "matches_4k_reference": true,
+        "wall_ms": 209.5223000505939,
+        "predicted_n": 24,
+        "predicted_ms": 155.521,
+        "draft_n": 30,
+        "draft_n_accepted": 8,
+        "normalized_decode_tps": 147.88999556330015
+      },
+      {
+        "execution_order": 6,
+        "mode": "pixel",
+        "timing_sample": true,
+        "warm_output_sha256": "6d6d9df50f2ddb2df45bad6ac8c41ce7ff9ce84e0d26a19cfab6f23fec68c0b3",
+        "warm_returned_tokens": 12,
+        "output_sha256": "b30b112ac24d7ffcc7d570400090949222da6067f9f3704ac7b06aea17d65a2b",
+        "matches_4k_reference": true,
+        "wall_ms": 239.46350009646267,
+        "predicted_n": 24,
+        "predicted_ms": 189.786,
+        "draft_n": 39,
+        "draft_n_accepted": 9,
+        "normalized_decode_tps": 121.18912880823665
+      },
+      {
+        "execution_order": 7,
+        "mode": "pixel",
+        "timing_sample": true,
+        "warm_output_sha256": "6d6d9df50f2ddb2df45bad6ac8c41ce7ff9ce84e0d26a19cfab6f23fec68c0b3",
+        "warm_returned_tokens": 12,
+        "output_sha256": "b30b112ac24d7ffcc7d570400090949222da6067f9f3704ac7b06aea17d65a2b",
+        "matches_4k_reference": true,
+        "wall_ms": 228.03840006235987,
+        "predicted_n": 24,
+        "predicted_ms": 177.71,
+        "draft_n": 39,
+        "draft_n_accepted": 9,
+        "normalized_decode_tps": 129.42434303078048
+      },
+      {
+        "execution_order": 8,
+        "mode": "empty",
+        "timing_sample": true,
+        "warm_output_sha256": "6d6d9df50f2ddb2df45bad6ac8c41ce7ff9ce84e0d26a19cfab6f23fec68c0b3",
+        "warm_returned_tokens": 12,
+        "output_sha256": "b30b112ac24d7ffcc7d570400090949222da6067f9f3704ac7b06aea17d65a2b",
+        "matches_4k_reference": true,
+        "wall_ms": 192.47480004560202,
+        "predicted_n": 24,
+        "predicted_ms": 162.335,
+        "draft_n": 30,
+        "draft_n_accepted": 8,
+        "normalized_decode_tps": 141.68232359010688
+      },
+      {
+        "execution_order": 9,
+        "mode": "pixel",
+        "timing_sample": false,
+        "warm_output_sha256": "6d6d9df50f2ddb2df45bad6ac8c41ce7ff9ce84e0d26a19cfab6f23fec68c0b3",
+        "warm_returned_tokens": 12,
+        "output_sha256": "b30b112ac24d7ffcc7d570400090949222da6067f9f3704ac7b06aea17d65a2b",
+        "matches_4k_reference": true,
+        "wall_ms": 216.22460009530187,
+        "predicted_n": 24,
+        "predicted_ms": 177.901,
+        "draft_n": 39,
+        "draft_n_accepted": 9,
+        "normalized_decode_tps": 129.28538906470453,
+        "trace_delta": {
+          "ngram-cache": {
+            "proposed": 15,
+            "accepted": 2
+          },
+          "draft-mtp": {
+            "proposed": 26,
+            "accepted": 7
+          }
+        }
+      },
+      {
+        "execution_order": 10,
+        "mode": "empty",
+        "timing_sample": false,
+        "warm_output_sha256": "6d6d9df50f2ddb2df45bad6ac8c41ce7ff9ce84e0d26a19cfab6f23fec68c0b3",
+        "warm_returned_tokens": 12,
+        "output_sha256": "b30b112ac24d7ffcc7d570400090949222da6067f9f3704ac7b06aea17d65a2b",
+        "matches_4k_reference": true,
+        "wall_ms": 185.86540000978857,
+        "predicted_n": 24,
+        "predicted_ms": 156.297,
+        "draft_n": 30,
+        "draft_n_accepted": 8,
+        "normalized_decode_tps": 147.15573555474515,
+        "trace_delta": {
+          "ngram-cache": {
+            "proposed": 0,
+            "accepted": 0
+          },
+          "draft-mtp": {
+            "proposed": 32,
+            "accepted": 8
+          }
+        }
+      }
+    ],
+    "summary": {
+      "n_per_mode": 4,
+      "groups": {
+        "pixel": {
+          "normalized_decode_tps": {
+            "median": 126.26750115071475,
+            "min": 121.18912880823665,
+            "max": 129.42434303078048,
+            "sample_stdev": 3.7383762165051455
+          },
+          "wall_ms": {
+            "median": 232.1677500149235,
+            "min": 218.07279996573925,
+            "max": 239.46350009646267,
+            "sample_stdev": 9.564541601713879
+          },
+          "predicted_ms": {
+            "median": 182.1935,
+            "min": 177.71,
+            "max": 189.786,
+            "sample_stdev": 5.480297155872722
+          },
+          "total_draft_counts": [
+            [
+              39,
+              9
+            ],
+            [
+              39,
+              9
+            ],
+            [
+              39,
+              9
+            ],
+            [
+              39,
+              9
+            ]
+          ]
+        },
+        "empty": {
+          "normalized_decode_tps": {
+            "median": 144.54304728154997,
+            "min": 137.0728393148742,
+            "max": 147.88999556330015,
+            "sample_stdev": 5.135602280042438
+          },
+          "wall_ms": {
+            "median": 209.32035002624616,
+            "min": 192.47480004560202,
+            "max": 220.7144999410957,
+            "sample_stdev": 11.63688580030152
+          },
+          "predicted_ms": {
+            "median": 159.1845,
+            "min": 155.521,
+            "max": 167.794,
+            "sample_stdev": 5.8103440517752585
+          },
+          "total_draft_counts": [
+            [
+              30,
+              8
+            ],
+            [
+              30,
+              8
+            ],
+            [
+              30,
+              8
+            ],
+            [
+              30,
+              8
+            ]
+          ]
+        }
+      },
+      "adjacent_pairs_pixel_minus_empty_decode_tps": [
+        -8.922000205466787,
+        -23.019607780970972,
+        -26.7008667550635,
+        -12.257980559326398
+      ],
+      "paired_difference_median": -17.638794170148685,
+      "all_output_sha256": {
+        "b30b112ac24d7ffcc7d570400090949222da6067f9f3704ac7b06aea17d65a2b": 10
+      },
+      "all_match_4k_reference": true,
+      "all_warmup_sha256": {
+        "6d6d9df50f2ddb2df45bad6ac8c41ce7ff9ce84e0d26a19cfab6f23fec68c0b3": 10
+      }
+    }
+  }
+}

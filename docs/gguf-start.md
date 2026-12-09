@@ -1,5 +1,7 @@
 # WindowsでHuihuiのローカルチャットを起動する
 
+長い文書を使う場合は、Pixel の候補を Huihui が検証する 131,072 トークン版を起動できます。[128K 版の起動と実測](huihui-pixel-128k.md)
+
 Windows x64とNVIDIA GPU向けの手順です。llama.cpp b13077のCUDA 13.5版で、Huihui Gemma 4 E4B Q4_Kを実行します。単独チャットでは入力中の反復とQAT Q4_0ドラフトが候補を出し、本体モデルが採否を決めます。[起動スクリプト](../examples/gguf/Start-Huihui.ps1)
 
 ## ランタイムとモデルを配置する
