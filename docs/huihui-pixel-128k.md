@@ -4,6 +4,8 @@ Windows x64 の RTX 5060 8 GB で Huihui Gemma 4 E4B Q4_K と日本語 Pixel を
 
 ## Web チャットを起動する
 
+プログラムから長い会話を継続する場合は、8081 番の [自動圧縮付き API](huihui-compact-api.md) を使えます。
+
 1. モデルの配置手順に従い、同じ親ディレクトリに `models`、`llmash-v0.6.2a-cu13`、`centroid-assistant` を配置します。配布済みの Pixel 候補表はリポジトリに同梱されています。[Huihui と llmash の配置](gguf-start.md)・[QAT 助手の作成](qat-centroids.md)
 2. リポジトリ直下から次を実行してください。既に配置してあるモデルをそのまま指定できます。
 
