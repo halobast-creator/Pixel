@@ -1,0 +1,198 @@
+{
+  "model": "huihui-gemma-4-e4b",
+  "runtime": "llmash v0.6.2a build 789; Windows x64, RTX 5060 8 GB",
+  "native_slot_tokens": 131072,
+  "gateway_sources_sha256_lf": {
+    "compact_context.py": "8f210ff5cfe2bc9c633c0ca4838418a9b32f2481d0cdb6f4fb5989f0bafc3b3b",
+    "huihui_api.py": "374ef5e5ac062b348a8e039cad0cb161a05d82b547e37fc4c656040d941b295e",
+    "huihui_backend.py": "1b82c8eabe18bf5e184d4dec3239049f1e68069d8f85ec5999a88a94e7807186"
+  },
+  "measurement": "Requests used synthetic local data, temperature 0 and seed 42. Each requested max_tokens=32 except the exact reservation probe (max_completion_tokens=131049). Wall time is end-to-end; one measurement per case. Native usage.prompt_tokens counts the final prompt and excludes internal summary requests.",
+  "non_streaming": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "headers": {
+      "X-Context-Compressed": "false",
+      "X-Context-Original-Tokens": "23",
+      "X-Context-Final-Tokens": "23",
+      "X-Context-Reserved-Tokens": "32"
+    },
+    "stream": false,
+    "answer": "24",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 3,
+      "prompt_tokens": 23,
+      "total_tokens": 26,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "wall_seconds": 0.2996623000362888
+  },
+  "streaming": {
+    "status": 200,
+    "content_type": "text/event-stream",
+    "headers": {
+      "X-Context-Compressed": "false",
+      "X-Context-Original-Tokens": "23",
+      "X-Context-Final-Tokens": "23",
+      "X-Context-Reserved-Tokens": "32"
+    },
+    "stream": true,
+    "answer": "24",
+    "events": 4,
+    "finish": [
+      "stop"
+    ],
+    "done": true,
+    "wall_seconds": 0.08073679998051375
+  },
+  "exact_reservation_short_reply": {
+    "status": 200,
+    "headers": {
+      "x-context-compressed": "false",
+      "x-context-original-tokens": "23",
+      "x-context-final-tokens": "23",
+      "x-context-reserved-tokens": "131049"
+    },
+    "usage": {
+      "completion_tokens": 3,
+      "prompt_tokens": 23,
+      "total_tokens": 26,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "answer": "24",
+    "finish": "stop"
+  },
+  "history": {
+    "input": "Random(9218) generates numbered synthetic warehouse records in batches of 160 as user turns interleaved with short assistant acknowledgements. The original registration number occurs once in the oldest user turn. The last question asks for it without repeating it.",
+    "native": {
+      "model": "huihui-gemma-4-e4b",
+      "n_ctx": 131072,
+      "records": 6437,
+      "message_count": 85,
+      "measured_input_tokens": 131344,
+      "payload_sha256": "8b479f8cb56dcb48746dd252f7c55868f76300308749b7cdb422df72e6de0c29",
+      "expected": "AOBA-713829",
+      "status": 400,
+      "error": {
+        "code": 400,
+        "message": "request (131344 tokens) exceeds the available context size (131072 tokens), try increasing it",
+        "type": "exceed_context_size_error",
+        "n_prompt_tokens": 131344,
+        "n_ctx": 131072
+      }
+    },
+    "gateway": {
+      "status": 200,
+      "payload_sha256": "8b479f8cb56dcb48746dd252f7c55868f76300308749b7cdb422df72e6de0c29",
+      "expected": "AOBA-713829",
+      "exact": true,
+      "answer": "AOBA-713829",
+      "finish": "stop",
+      "headers": {
+        "x-context-compressed": "true",
+        "x-context-original-tokens": "131344",
+        "x-context-final-tokens": "127859",
+        "x-context-reserved-tokens": "32"
+      },
+      "usage": {
+        "completion_tokens": 10,
+        "prompt_tokens": 127859,
+        "total_tokens": 127869,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "wall_seconds": 77.58352039998863
+    }
+  },
+  "single_user_message": {
+    "input": "Random(8721) generates one document with an identifying code in a single record at its midpoint. The question at the end asks for the code without supplying it.",
+    "native_window": {
+      "status": 200,
+      "rows": 6081,
+      "needle_offset": 3040,
+      "expected": "TSUBAKI-492017",
+      "answer": "TSUBAKI-492017",
+      "exact": true,
+      "request_sha256": "2e5dd3048a0061f088b70a604261116ab76882aaf9c07a9ab19674e18b8f71b5",
+      "headers": {
+        "x-context-compressed": "true",
+        "x-context-original-tokens": "131376",
+        "x-context-final-tokens": "129881",
+        "x-context-reserved-tokens": "32"
+      },
+      "usage": {
+        "completion_tokens": 12,
+        "prompt_tokens": 129881,
+        "total_tokens": 129893,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "wall_seconds": 75.42069940001238
+    },
+    "smaller_logical_budget": {
+      "real_slot": 131072,
+      "logical_budget": 4096,
+      "request_sha256": "215154a29773ce10e294f641cdb02a98893b7ddeb7f005c6f2ea838008ef0f4a",
+      "metadata": {
+        "original_tokens": 7857,
+        "final_tokens": 3790,
+        "reserved_tokens": 32,
+        "compressed": true
+      },
+      "summary_calls": [
+        {
+          "budget": 338,
+          "source_contains_key": true,
+          "summary_contains_key": true,
+          "wall_seconds": 1.805718099931255
+        }
+      ],
+      "answer": "TSUBAKI-492017",
+      "expected": "TSUBAKI-492017",
+      "usage": {
+        "completion_tokens": 12,
+        "prompt_tokens": 3790,
+        "total_tokens": 3802,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "wall_seconds": 2.839282099972479,
+      "exact": true
+    },
+    "small_budget_method": "Uses a 4096-token limit in the same preparation function, then sends the prepared request and the summary subrequest to the real model with its native 131072-token slot. The source and summary were checked for the midpoint code during the summary call."
+  },
+  "sdk_repeated_text": {
+    "sdk_version": "3.66.0",
+    "elapsed": 0.6585229000775144,
+    "answer": "KIRI-8127",
+    "headers": {
+      "x-context-compressed": "true",
+      "x-context-original-tokens": "250045",
+      "x-context-final-tokens": "56",
+      "x-context-reserved-tokens": "20"
+    },
+    "usage": {
+      "completion_tokens": 8,
+      "prompt_tokens": 56,
+      "total_tokens": 64,
+      "completion_tokens_details": null,
+      "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 0,
+        "image_tokens": null,
+        "text_tokens": null
+      }
+    },
+    "small_stream_answer": "8",
+    "one_token_completion": 1
+  }
+}
