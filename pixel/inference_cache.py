@@ -111,3 +111,42 @@ class PixelDecoder:
         hidden, updated = self._run(pixel, past=layers, offset=history.shape[1])
         joined = torch.cat((history.expand(batch, -1, -1), pixel), dim=1)
         return self._state(joined, hidden, updated)
+
+
+class _FullWindowCudaDecoder(PixelDecoder):
+    """Capture batch-one full-window prefill lazily for one resident CUDA worker."""
+
+    def __init__(self, model):
+        super().__init__(model)
+        self._graph = None
+
+    def _capture(self, window):
+        self._input = window.clone()
+        stream = torch.cuda.Stream(device=window.device)
+        caller = torch.cuda.current_stream(window.device)
+        stream.wait_stream(caller)
+        with torch.cuda.stream(stream):
+            for _ in range(3):
+                super().prefill(self._input)
+        stream.synchronize()
+        graph = torch.cuda.CUDAGraph()
+        with torch.cuda.graph(graph, stream=stream):
+            self._output = super().prefill(self._input)
+        caller.wait_stream(stream)
+        self._graph = graph
+
+    @torch.inference_mode()
+    def prefill(self, pixels):
+        if (pixels.ndim != 3 or pixels.shape[0] != 1 or pixels.shape[1] < self.limit or
+                pixels.shape[2] != 3 or pixels.dtype != torch.uint8):
+            return super().prefill(pixels)
+        window = pixels[:, -self.limit:]
+        with torch.cuda.device(pixels.device):
+            if self._graph is None:
+                self._capture(window)
+            self._input.copy_(window)
+            self._graph.replay()
+        # A caller may still be inspecting a parent when its child reuses the same graph.
+        state = self._output
+        layers = tuple((key.clone(), value.clone()) for key, value in state.layers)
+        return PixelDecoderState(state.pixels.clone(), layers, state.logits.clone())

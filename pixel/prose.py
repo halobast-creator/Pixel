@@ -180,10 +180,10 @@ def _pixel_char_logprobs(model, prefix, chars):
 class _CachedCharScorer:
     """Keep the chosen complete triplets; a partially observed triplet is never cached."""
 
-    def __init__(self, model):
+    def __init__(self, model, decoder_factory=None):
         from .inference_cache import PixelDecoder
 
-        self.decoder = PixelDecoder(model)
+        self.decoder = (decoder_factory or PixelDecoder)(model)
         self.device = next(model.parameters()).device
         self.history = b""
         self.state = None
@@ -258,7 +258,8 @@ class _CachedCharScorer:
 
 @torch.inference_mode()
 def generate_prose(pixel_model, ngram, prompt, *, max_chars=64, pixel_weight=0.25,
-                   max_candidates=32, temperature=0.0, seed=0, backend="optimized", on_char=None):
+                   max_candidates=32, temperature=0.0, seed=0, backend="optimized", on_char=None,
+                   _decoder_factory=None):
     """Return prompt plus max_chars Unicode characters from the learned alphabet.
 
     Interpolated Witten–Bell n-grams supply up to max_candidates characters (1..128).
@@ -295,7 +296,7 @@ def generate_prose(pixel_model, ngram, prompt, *, max_chars=64, pixel_weight=0.2
                 "forward" in module.__dict__ or module._forward_pre_hooks or module._forward_hooks
                 for module in pixel_model.modules()
             ):
-                scorer = _CachedCharScorer(pixel_model)
+                scorer = _CachedCharScorer(pixel_model, _decoder_factory)
         for _ in range(max_chars):
             options = ngram.candidates(history, max_candidates)
             chars = [char for char, _ in options]

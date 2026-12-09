@@ -5,11 +5,13 @@ import json
 import math
 from pathlib import Path
 import sys
+import threading
 from time import perf_counter
 
 import torch
 
 from .complete import default_bundle_path, load_bundle
+from .inference_cache import PixelDecoder, _FullWindowCudaDecoder
 from .modeling_pixel import PixelForCausalLM
 from .prose import generate_prose
 
@@ -23,7 +25,7 @@ def _length(value, name, maximum=4096):
 class PixelEngine:
     """Load once; run independent prose or batched RGB requests with the same weights."""
 
-    def __init__(self, model_dir=None, *, device="cpu", backend="optimized"):
+    def __init__(self, model_dir=None, *, device="cpu", backend="optimized", cuda_graphs=False):
         if backend not in ("optimized", "reference"):
             raise ValueError("backend must be optimized or reference")
         path = default_bundle_path() if model_dir is None else Path(model_dir)
@@ -40,6 +42,28 @@ class PixelEngine:
         self.device = torch.device(device)
         self.model = model.to(self.device).eval()
         self.backend = backend
+        self._graph_stream = None
+        self._graph_decoder = None
+        if cuda_graphs and self.ngram is not None and self.device.type == "cuda" and backend == "optimized":
+            self._graph_stream = torch.cuda.current_stream(self.device)
+            self._graph_thread = threading.current_thread()
+
+    def _decoder_for_request(self, model):
+        device = model.position.weight.device
+        if (device != self._graph_stream.device or threading.current_thread() is not self._graph_thread or
+                torch.cuda.current_stream(device) != self._graph_stream or torch.is_autocast_enabled()):
+            return PixelDecoder(model)
+        # A persistent decoder packs a copy of the channel heads/embeddings. Rebuild both it
+        # and its captured addresses after parameter replacement, movement or in-place updates.
+        params = tuple(model.parameters())
+        if any(p.is_inference() or p.dtype != torch.float32 for p in params):
+            return PixelDecoder(model)
+        weights = tuple((id(p), p.data_ptr(), p._version) for p in params)
+        if (self._graph_decoder is None or self._graph_decoder.model is not model or
+                self._graph_weights != weights):
+            self._graph_decoder = _FullWindowCudaDecoder(model)
+            self._graph_weights = weights
+        return self._graph_decoder
 
     def complete(self, prompt, *, max_chars=8, temperature=0.0, seed=0, on_char=None):
         """Return only the generated Unicode suffix."""
@@ -52,7 +76,8 @@ class PixelEngine:
             raise ValueError("seed must be an integer and temperature a finite nonnegative number")
         result = generate_prose(self.model, self.ngram, prompt, max_chars=max_chars, temperature=temperature,
                                 seed=seed, backend=self.backend, on_char=on_char, max_candidates=self.settings["max_candidates"],
-                                pixel_weight=self.settings["pixel_weight"])
+                                pixel_weight=self.settings["pixel_weight"],
+                                _decoder_factory=self._decoder_for_request if self._graph_stream is not None else None)
         return result[len(prompt):]
 
     def generate_text(self, prompt, *, max_new_pixels=8):
@@ -177,6 +202,7 @@ def main():
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--threads", type=int, default=2, help="CPU intra-op thread count")
     parser.add_argument("--backend", choices=("optimized", "reference"), default="optimized")
+    parser.add_argument("--cuda-graphs", action="store_true", help="Reuse full-window CUDA graphs for optimized prose")
     parser.add_argument("--interactive", action="store_true", help="Stream Japanese characters as they are generated")
     parser.add_argument("--max-chars", type=int, default=16, help="Characters per interactive completion")
     args = parser.parse_args()
@@ -188,7 +214,7 @@ def main():
         parser.error("CUDA is unavailable in this PyTorch installation")
     torch.set_num_threads(args.threads)
     try:
-        engine = PixelEngine(args.model, device=args.device, backend=args.backend)
+        engine = PixelEngine(args.model, device=args.device, backend=args.backend, cuda_graphs=args.cuda_graphs)
         if args.interactive:
             interactive(engine, args.max_chars)
             return
