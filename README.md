@@ -21,6 +21,10 @@ print(engine.complete("今日は朝から雨が降って", max_chars=3))  # い�
 
 Huihui Gemma 4 E4B Q4_KをWindowsで動かせます。RTX 5060で自由回答を1件ずつ生成すると、FastChatは5問の中央値で175トークン/秒でした。[起動手順](docs/gguf-start.md)・[FastChatの実測と全文一致率](docs/gguf-fastchat.md)・[同時生成の実測](docs/gguf-cuda.md)
 
+## Gemmaの本体をPixel方式へ適応させる実験
+
+Gemma 4のTransformerの重みを引き継ぎ、入力・各層への語彙入力・出力をPixelのUTF-8 3バイト方式へ置き換える研究用実装を追加しました。ローカルのSafetensorsから変換し、新しい入出力部分を追加学習できます。CPU上の小型Gemmaで移植・学習・保存を検証する実験であり、実E4Bの会話品質や速度を確認した完成モデルではありません。[構造・変換と学習の手順・検証範囲](docs/gemma_pixel_architecture.ja.md)
+
 ## 日本語の文章を入力しながら補完する
 
 Python 3.12の仮想環境にインストールすると、学習済みモデル付きの文章エディターを起動できます。デスクトップ版はTkを使用します。

@@ -18,6 +18,7 @@ pixel-infer = "pixel.engine:main"
 [project.optional-dependencies]
 train=["accelerate>=0.29"]
 dev=["pytest>=8"]
+gemma=["transformers==5.27.0","torch>=2.6"]
 [tool.setuptools.packages.find]
 include=["pixel*"]
 [tool.setuptools.data-files]
