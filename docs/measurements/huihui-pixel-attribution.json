@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "diagnostic": "Fresh independent 4K-context llmash processes. Greedy temperature 0, seed 42, raw Japanese completion, 24 emitted token IDs, CPU Pixel cache frozen before prompts were tried. Mechanism check only, two deliberately selected examples; no speed or heldout acceptance rate estimate.",
+  "modes": {
+    "pixel": "ngram-cache,draft-mtp with Pixel static cache; no dynamic cache",
+    "empty": "same two speculators, static and dynamic tables absent",
+    "plain": "spec-type none, no MTP or lookup"
+  },
+  "cache_sha256": "a6745dc065f5046b19adcf060385ec563ff391cf457c69f7a9bdeb2278ea0892",
+  "runtime": {
+    "release": "llmash v0.6.2a-cu13",
+    "context_tokens": 4096,
+    "parallel": 1,
+    "flash_attention": "on",
+    "mtp_max": 2,
+    "backend_sampling_mixed": true,
+    "no_warmup": true,
+    "threads": "server defaults",
+    "ngram_cache_native_limit": "independent of MTP depth; first positive round offered 8 lookup tokens",
+    "synthetic_acceptance": false,
+    "trace": "LLAMA_TRACE=1; -lv 5; no dynamic cache; single request per fresh process"
+  },
+  "attribution": "Native per-round proposal IDs and accepted prefix length, joined by history position to the actual emitted target IDs. Where every n=1..4 context count in the entire available committed history is below the minimum, in-context lookup is impossible; a matching static table winner must come from Pixel. Tokens after first mismatch are not counted as rejected.",
+  "native_file_check": {
+    "cpu_b13077_entries": 157,
+    "context_key": [
+      42867,
+      28737
+    ],
+    "expected_token": 236924,
+    "empty_proposals": 0,
+    "with_cache_proposals": 1
+  },
+  "runs": [
+    {
+      "case": "reason",
+      "conditions": {
+        "pixel": {
+          "emitted_tokens": 24,
+          "output_token_ids_sha256": "8b7889ec2fd5f56f2a35f12d6163159dbb7a9067f015ddfde8b8b1cb9b44f9ec",
+          "native": {
+            "ngram-cache": {
+              "proposed_tokens": 0,
+              "accepted_tokens": 0
+            },
+            "draft-mtp": {
+              "proposed_tokens": 36,
+              "accepted_tokens": 6
+            }
+          }
+        },
+        "empty": {
+          "emitted_tokens": 24,
+          "output_token_ids_sha256": "8b7889ec2fd5f56f2a35f12d6163159dbb7a9067f015ddfde8b8b1cb9b44f9ec",
+          "native": {
+            "ngram-cache": {
+              "proposed_tokens": 0,
+              "accepted_tokens": 0
+            },
+            "draft-mtp": {
+              "proposed_tokens": 36,
+              "accepted_tokens": 6
+            }
+          }
+        },
+        "plain": {
+          "emitted_tokens": 24,
+          "output_token_ids_sha256": "8b7889ec2fd5f56f2a35f12d6163159dbb7a9067f015ddfde8b8b1cb9b44f9ec",
+          "native": {}
+        }
+      },
+      "prompt": "川の水が濁って見えるのには、ちゃんとした理由",
+      "all_output_ids_equal": true,
+      "static_only_by_status": {},
+      "directly_accepted": []
+    },
+    {
+      "case": "ending",
+      "conditions": {
+        "pixel": {
+          "emitted_tokens": 24,
+          "output_token_ids_sha256": "b30b112ac24d7ffcc7d570400090949222da6067f9f3704ac7b06aea17d65a2b",
+          "native": {
+            "ngram-cache": {
+              "proposed_tokens": 15,
+              "accepted_tokens": 2
+            },
+            "draft-mtp": {
+              "proposed_tokens": 26,
+              "accepted_tokens": 7
+            }
+          }
+        },
+        "empty": {
+          "emitted_tokens": 24,
+          "output_token_ids_sha256": "b30b112ac24d7ffcc7d570400090949222da6067f9f3704ac7b06aea17d65a2b",
+          "native": {
+            "ngram-cache": {
+              "proposed_tokens": 0,
+              "accepted_tokens": 0
+            },
+            "draft-mtp": {
+              "proposed_tokens": 32,
+              "accepted_tokens": 8
+            }
+          }
+        },
+        "plain": {
+          "emitted_tokens": 24,
+          "output_token_ids_sha256": "b30b112ac24d7ffcc7d570400090949222da6067f9f3704ac7b06aea17d65a2b",
+          "native": {}
+        }
+      },
+      "prompt": "その日は久しぶりに美術館に行くことに",
+      "all_output_ids_equal": true,
+      "static_only_by_status": {
+        "accepted": 2,
+        "first_rejected": 2,
+        "after_first_rejection": 11
+      },
+      "directly_accepted": [
+        {
+          "history": 8,
+          "offset": 0,
+          "key": [
+            67079,
+            3547
+          ],
+          "token": 236924,
+          "status": "accepted",
+          "static_only_proven": true
+        },
+        {
+          "history": 8,
+          "offset": 1,
+          "key": [
+            3547,
+            236924
+          ],
+          "token": 107,
+          "status": "accepted",
+          "static_only_proven": true
+        }
+      ]
+    }
+  ]
+}
