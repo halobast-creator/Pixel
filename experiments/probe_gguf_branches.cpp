@@ -1,7 +1,7 @@
 // Target-only branch verification on Windows x64, using llama.cpp b13077's C ABI.
 // In an x64 Native Tools prompt, with the matching llama.cpp source tree:
 // cl /nologo /std:c++17 /EHsc /O2 /MD /DNOMINMAX /I"%LLAMA_SRC%\include" /I"%LLAMA_SRC%\ggml\include" experiments\probe_gguf_branches.cpp
-// probe_gguf_branches.exe <b13077-CUDA-DLL-dir> <Huihui-E4B-Q4_K.gguf> <cases.txt> <new.csv> [--gpu-argmax]
+// probe_gguf_branches.exe <b13077-CUDA-DLL-dir> <Huihui-E4B-Q4_K.gguf> <cases.txt> <new.csv> [--gpu-argmax | --guard-margin THRESHOLD]
 // The CUDA release and its CUDA runtime DLLs must be in the same directory.
 // Input: one whitespace-separated case per line, as in docs/measurements/gguf-branch-cases.txt.
 // Columns: case_id, zero-based round, N, N parent token IDs (last is the pending root),
@@ -16,6 +16,10 @@
 // The scalar reference always uses CPU argmax on full float logits.
 // Prefill, KV restore, tree preparation, draft proposal and output selection are outside the timer.
 // Rows contain zero-based winning ranks (-1 if absent) and node argmax IDs (-1 if untested).
+// --guard-margin instead writes paired width-seven plain and guard rows. The first case
+// is recorded (no excluded warm-up); subsequent cases alternate the order. After an
+// untimed shared prefill, full_ms includes KV restore, batch setup, decode, host
+// selection and any scalar retry. after_setup_ms starts just before the packed decode.
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -23,13 +27,17 @@
 #include <windows.h>
 #include <algorithm>
 #include <array>
+#include <cerrno>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cwchar>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <memory>
 #include <numeric>
 #include <sstream>
@@ -129,10 +137,55 @@ Path select_path(const NodeTokens & candidates, const NodeTokens & top, int widt
     return {0, -1, -1, top[0]};
 }
 
+struct Commit {
+    std::array<int, 3> ids{-1, -1, -1};
+    int count = 0;
+};
+
+// Read the verification rows along the winning branch only, including its bonus.
+template<class Next> Commit follow_width_seven(const NodeTokens & candidates, Next next) {
+    Commit output;
+    int node = 0;
+    for (int depth = 0; depth < 3; ++depth) {
+        const int id = next(node, depth);
+        output.ids[output.count++] = id;
+        if (node != 0 && node != 1) break;
+        const auto begin = candidates.begin() + (node == 0 ? 1 : 4);
+        const auto it = std::find(begin, begin + 3, id);
+        if (it == begin + 3) break;
+        node = int(it - candidates.begin());
+    }
+    return output;
+}
+
+int guard_top(const float * logits, int vocab, double * min_margin) {
+    if (!logits) throw std::runtime_error("missing CPU logits");
+    const float * end = logits + vocab;
+    const float * winner = std::max_element(logits, end);
+    if (!std::isfinite(*winner)) throw std::runtime_error("nonfinite winning logit");
+    if (min_margin) {
+        float second = -std::numeric_limits<float>::infinity();
+        if (winner != logits) second = *std::max_element(logits, winner);
+        if (winner + 1 != end) second = std::max(second, *std::max_element(winner + 1, end));
+        if (!std::isfinite(second)) throw std::runtime_error("nonfinite runner-up");
+        *min_margin = std::min(*min_margin, double(*winner) - second);
+    }
+    return int(winner - logits);
+}
+
 int wmain(int argc, wchar_t ** argv) try {
     const bool gpu_argmax = argc == 6 && std::wstring(argv[5]) == L"--gpu-argmax";
-    if (argc != 5 && !gpu_argmax)
-        throw std::runtime_error("Usage: probe_gguf_branches <b13077 CUDA directory> <model.gguf> <cases.txt> <new.csv> [--gpu-argmax]");
+    const bool guard_pair = argc == 7 && std::wstring(argv[5]) == L"--guard-margin";
+    if (argc != 5 && !gpu_argmax && !guard_pair)
+        throw std::runtime_error("Usage: probe_gguf_branches <b13077 CUDA directory> <model.gguf> <cases.txt> <new.csv> [--gpu-argmax | --guard-margin THRESHOLD]");
+    double threshold = 0;
+    if (guard_pair) {
+        wchar_t * end = nullptr;
+        errno = 0;
+        threshold = std::wcstod(argv[6], &end);
+        if (end == argv[6] || *end != L'\0' || errno == ERANGE || !std::isfinite(threshold) || threshold < 0)
+            throw std::runtime_error("--guard-margin requires a finite, nonnegative threshold");
+    }
     const auto cases = read_cases(argv[3]);
     const fs::path dir = fs::absolute(argv[1]);
     const fs::path model_path = argv[2], output_path = argv[4];
@@ -173,10 +226,22 @@ int wmain(int argc, wchar_t ** argv) try {
     if (_wfopen_s(&file, output_path.c_str(), L"wx") != 0) throw std::runtime_error("could not create a new CSV");
     std::unique_ptr<std::FILE, decltype(&std::fclose)> csv(file, &std::fclose);
     std::ostringstream out;
-    out << "case_id,round,parent_tokens,width,rep,sync_ms,with_argmax_ms,committed,first_rank,second_rank,bonus_id,"
-           "oracle_committed,oracle_bonus_id,matched_nodes";
-    for (int i = 0; i < 7; ++i) out << ",observed_" << i << ",oracle_" << i;
-    out << '\n' << std::fixed << std::setprecision(6);
+    if (guard_pair) {
+        out << "case_id,round,parent_tokens,mode,order,flag,scalar_steps,packed_steps,min_margin,"
+               "packed0,packed1,packed2,output0,output1,output2,output_count,full_ms,after_setup_ms,retry_ms\n"
+            << std::setprecision(17);
+    } else {
+        out << "case_id,round,parent_tokens,width,rep,sync_ms,with_argmax_ms,committed,first_rank,second_rank,bonus_id,"
+               "oracle_committed,oracle_bonus_id,matched_nodes";
+        for (int i = 0; i < 7; ++i) out << ",observed_" << i << ",oracle_" << i;
+        out << '\n' << std::fixed << std::setprecision(6);
+    }
+    auto write_case = [&] {
+        const auto chunk = out.str();
+        if (std::fwrite(chunk.data(), 1, chunk.size(), csv.get()) != chunk.size() || std::fflush(csv.get()) != 0)
+            throw std::runtime_error("result write failed");
+        out.str("");
+    };
 
     llama_backend_init();
     OnExit backend_cleanup{llama_backend_free};
@@ -193,9 +258,9 @@ int wmain(int argc, wchar_t ** argv) try {
     cp.n_batch = 256; cp.n_ubatch = 64; cp.n_threads = 8; cp.n_threads_batch = 8;
     cp.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED;
     cp.kv_unified = true; cp.n_seq_max = 1;
-    auto scalar = llama_init_from_model(model, cp);
-    if (!scalar) throw std::runtime_error("could not create scalar context");
-    OnExit scalar_cleanup{[&] { llama_free(scalar); }};
+    auto scalar = guard_pair ? nullptr : llama_init_from_model(model, cp);
+    if (!guard_pair && !scalar) throw std::runtime_error("could not create scalar context");
+    OnExit scalar_cleanup{[&] { if (scalar) llama_free(scalar); }};
     cp.n_seq_max = 5;
     auto trim = id_only_interface();
     std::vector<std::unique_ptr<llama_sampler, decltype(llama_sampler_free)>> chains;
@@ -236,10 +301,15 @@ int wmain(int argc, wchar_t ** argv) try {
     };
     int calls = 0, diffs = 0;
     const std::array<int, 3> widths{3, 5, 7};
+    const auto guard_tree = guard_pair ? make_tree(7) : std::vector<Node>{};
+    std::array<int, 7> output_row{};
+    for (int i = 0; i < int(guard_tree.size()); ++i) output_row[guard_tree[i].index] = i;
+    const std::vector<int> seq0{0};
     for (size_t ci = 0; ci < cases.size(); ++ci) {
         const auto & c = cases[ci];
         const int pos = int(c.parent.size()) - 1;  // root token has NOT entered the KV
         for (auto ctx : {scalar, packed}) {
+            if (!ctx) continue;
             auto mem = llama_get_memory(ctx);
             llama_memory_clear(mem, false);
             for (int i = 0; i < pos; i += 256) {
@@ -255,6 +325,48 @@ int wmain(int argc, wchar_t ** argv) try {
                 if (!llama_memory_seq_rm(mem, s, pos, -1) || llama_memory_seq_pos_max(mem, s) != pos-1)
                     throw std::runtime_error("KV prefix restore failed");
         };
+        auto prepare_tree = [&](const std::vector<Node> & tree) {
+            batch.n_tokens = int(tree.size());
+            for (int i = 0; i < batch.n_tokens; ++i)
+                row(i, c.nodes[tree[i].index], pos+tree[i].depth, tree[i].sequences, true);
+        };
+        if (guard_pair) {
+            auto ms = [](auto start, auto end) { return std::chrono::duration<double, std::milli>(end-start).count(); };
+            for (int order = 0; order < 2; ++order) {
+                const bool guard = (ci + order) % 2 != 0;
+                const auto start = Clock::now();
+                restore(packed, 5);
+                prepare_tree(guard_tree);
+                const auto ready = Clock::now();
+                decode(packed);
+                double margin = std::numeric_limits<double>::infinity();
+                const auto fast = follow_width_seven(c.nodes, [&](int node, int) {
+                    return guard_top(llama_get_logits_ith(packed, output_row[node]), vocab, guard ? &margin : nullptr);
+                });
+                const bool retry = guard && margin <= threshold;
+                Commit output = fast;
+                const auto checked = Clock::now();
+                if (retry) {
+                    restore(packed, 5);
+                    output = follow_width_seven(c.nodes, [&](int node, int depth) {
+                        batch.n_tokens = 1;
+                        row(0, c.nodes[node], pos+depth, seq0, true);
+                        decode(packed);
+                        return guard_top(llama_get_logits_ith(packed, 0), vocab, nullptr);
+                    });
+                }
+                const auto done = Clock::now();
+                out << c.id << ',' << c.round << ',' << c.parent.size() << ',' << (guard ? "guard" : "plain")
+                    << ',' << order << ',' << retry << ',' << (retry ? output.count : 0) << ',' << fast.count << ',';
+                if (guard) out << margin;
+                for (int id : fast.ids) out << ',' << id;
+                for (int id : output.ids) out << ',' << id;
+                out << ',' << output.count << ',' << ms(start, done) << ',' << ms(ready, done)
+                    << ',' << (retry ? ms(checked, done) : 0.0) << '\n';
+            }
+            write_case();
+            continue;
+        }
         NodeTokens oracle{};
         for (int i = 0; i < 7; ++i) {
             restore(scalar, 1);
@@ -274,9 +386,7 @@ int wmain(int argc, wchar_t ** argv) try {
             const auto reference = select_path(c.nodes, oracle, width);
             for (int rep = -2; rep < 6; ++rep) {
                 restore(packed, 5);
-                batch.n_tokens = int(tree.size());
-                for (int i = 0; i < width; ++i)
-                    row(i, c.nodes[tree[i].index], pos+tree[i].depth, tree[i].sequences, true);
+                prepare_tree(tree);
                 const auto start = Clock::now();
                 decode(packed);
                 const auto synced = Clock::now();
@@ -309,12 +419,10 @@ int wmain(int argc, wchar_t ** argv) try {
                 ++calls; diffs += width - matches;
             }
         }
-        const std::string chunk = out.str();
-        if (std::fwrite(chunk.data(), 1, chunk.size(), csv.get()) != chunk.size() || std::fflush(csv.get()) != 0)
-            throw std::runtime_error("result write failed");
-        out.str("");
+        write_case();
     }
-    std::cout << calls << " timed calls, " << diffs << " node argmax differences ("
-              << (gpu_argmax ? "GPU" : "CPU") << " packed argmax)\n";
+    if (guard_pair) std::cout << cases.size() << " states, two modes\n";
+    else std::cout << calls << " timed calls, " << diffs << " node argmax differences ("
+                   << (gpu_argmax ? "GPU" : "CPU") << " packed argmax)\n";
     return 0;
 } catch (const std::exception & ex) { std::cerr << ex.what() << '\n'; return 1; }
