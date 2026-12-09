@@ -1,0 +1,119 @@
+{
+  "scope": "CPU mechanics test; source weights random; not a real E4B evaluation",
+  "source_initialization": "random",
+  "source_dimensions": {
+    "layers": 4,
+    "hidden_size": 32,
+    "per_layer_width": 8,
+    "kv_shared_layers": 2
+  },
+  "exact_retained_tensor_transfer": true,
+  "retained_tensor_count": 65,
+  "retained_parameters": 38668,
+  "frozen_backbone_unchanged_after_training": true,
+  "new_interfaces_learned": true,
+  "converted_total_parameters": 113224,
+  "conversion_target": {
+    "dtype": "float32",
+    "freeze_backbone": true,
+    "total_parameters": 113224,
+    "trainable_parameters": 74496,
+    "context_pixels": 128
+  },
+  "adaptation": {
+    "objective": "plain_text_next_triplet_byte_cross_entropy",
+    "adaptation_status": "byte_ce_adapted_unvalidated",
+    "source_checkpoint": "tiny_random_gemma4_converted",
+    "seed": 42,
+    "steps": 80,
+    "batch_size": 2,
+    "block_pixels": 24,
+    "learning_rate": 0.005,
+    "device": "cpu",
+    "dtype": "torch.float32",
+    "backbone_frozen": true,
+    "trainable_parameters": 74496,
+    "train_sha256": "8f84b09d3272de2ae2ea786742fe9733171646a1ff2f38d348415f3d44b4e700",
+    "eval_sha256": "4cbc4c918776c026851212eb5331d23baa8292d1000ae4ad19efc5135de5037a",
+    "train_windows": 3,
+    "eval_windows": 2,
+    "initial_train": {
+      "bits_per_byte": 7.9986045387137485,
+      "target_bytes": 193
+    },
+    "final_train": {
+      "bits_per_byte": 0.3153615124744726,
+      "target_bytes": 193
+    },
+    "initial_eval": {
+      "bits_per_byte": 7.971428888160146,
+      "target_bytes": 83
+    },
+    "final_eval": {
+      "bits_per_byte": 3.6059385708265,
+      "target_bytes": 83
+    },
+    "history": [
+      {
+        "step": 1,
+        "batch_bits_per_byte": 7.994661680499902
+      },
+      {
+        "step": 8,
+        "batch_bits_per_byte": 6.751561449035072
+      },
+      {
+        "step": 16,
+        "batch_bits_per_byte": 4.495266361882911
+      },
+      {
+        "step": 24,
+        "batch_bits_per_byte": 3.260364887350014
+      },
+      {
+        "step": 32,
+        "batch_bits_per_byte": 2.468114251416973
+      },
+      {
+        "step": 40,
+        "batch_bits_per_byte": 1.514700737152204
+      },
+      {
+        "step": 48,
+        "batch_bits_per_byte": 1.3198869594307305
+      },
+      {
+        "step": 56,
+        "batch_bits_per_byte": 0.833683320317702
+      },
+      {
+        "step": 64,
+        "batch_bits_per_byte": 0.5133623654153544
+      },
+      {
+        "step": 72,
+        "batch_bits_per_byte": 0.3131170101165002
+      },
+      {
+        "step": 80,
+        "batch_bits_per_byte": 0.37031192595056894
+      }
+    ],
+    "torch": "2.15.0+cpu",
+    "transformers": "5.27.0",
+    "limitations": [
+      "no_quality_retention_claim",
+      "no_BOS_EOS_or_chat_template",
+      "no_teacher_distribution_distillation",
+      "no_optimizer_resume_state"
+    ]
+  },
+  "generation_probe": {
+    "prompt": "今日は",
+    "new_pixels": 6,
+    "bytes_hex": "e4bb8ae697a5e381afe699b4e3828ce381a7e38199e38082e6988e",
+    "valid_utf8": true,
+    "text": "今日は晴れです。明",
+    "stopping": "fixed_triplet_count_no_EOS"
+  }
+}
